@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Dev Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+/* One dark world, bank green and brass. Layout: single reading column, figures first, tables scroll inside their own box. */
+:root{
+  color-scheme:dark;
+  --bg:#0a1411; --surface:#10201b; --surface-2:#163029; --line:#25463c;
+  --text:#e8f0eb; --muted:#9fb5ab; --green:#3cc393; --green-deep:#0b6b4f; --brass:#d7ad52; --brass-deep:#3b3013; --red:#e98171;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--green)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:0 16px 80px;display:flex;flex-direction:column;gap:44px}
+header.top{max-width:760px;margin:0 auto;padding:28px 16px 8px}
+.eyebrow{font:600 12px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+h1{font:600 clamp(30px,8vw,44px)/1.05 var(--cond);margin:10px 0 12px;text-wrap:balance}
+.lede{color:var(--muted);max-width:60ch;margin:0}
+h2{font:600 24px/1.15 var(--cond);margin:0;text-wrap:balance}
+h3{font:600 16px/1.3 var(--sans);margin:0}
+p{margin:0;max-width:65ch}
+section{display:flex;flex-direction:column;gap:16px}
+.num{font:500 12px/1 var(--mono);color:var(--brass)}
+code,kbd{font:400 .9em var(--mono);background:var(--surface-2);padding:1px 5px;border-radius:4px}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:65ch}
+
+nav.jump{position:sticky;top:0;z-index:5;background:rgba(10,20,17,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.jump div{max-width:760px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav.jump a{flex:none;font:500 13px/1 var(--sans);color:var(--text);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+nav.jump a:hover{border-color:var(--green)}
+
+.rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));padding:0;list-style:none;max-width:none}
+.rules li{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:8px;padding:12px 14px;font-size:14.5px}
+.rules b{display:block;font:600 15px/1.3 var(--sans);margin-bottom:4px}
+
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 10px 12px}
+figure svg{display:block;width:100%;max-width:470px;height:auto;margin:0 auto;color:var(--muted)}
+figcaption{font-size:13.5px;color:var(--muted);margin:10px 6px 0;max-width:62ch}
+.bx{fill:var(--surface-2);stroke:var(--line);stroke-width:1.2}
+.bx.acc{fill:var(--green-deep);stroke:var(--green)}
+.bx.gold{fill:var(--brass-deep);stroke:var(--brass)}
+.bx.dash{fill:none;stroke:var(--muted);stroke-dasharray:4 3}
+.tx{fill:var(--text);font:600 12px var(--sans)}
+.ts{fill:var(--muted);font:400 10.5px var(--sans)}
+.ar{stroke:currentColor;stroke-width:1.4;fill:none}
+
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+table.wide{min-width:580px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font:600 12px/1.2 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.wide td:first-child{white-space:nowrap}
+td.wrap{white-space:normal}
+
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;font-size:14.5px}
+.card svg{width:150px;height:64px;color:var(--muted)}
+.card .use{color:var(--muted)}
+.card .use b{color:var(--text);font-weight:600}
+
+.note{border:1px solid var(--line);border-left:3px solid var(--brass);background:var(--surface);border-radius:8px;padding:12px 14px;font-size:14.5px}
+.note.warn{border-left-color:var(--red)}
+
+.router{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:500 13.5px/1 var(--sans);color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:9px 12px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--green-deep);border-color:var(--green)}
+.path{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;padding:0;margin:0;list-style:none;max-width:none}
+.path li{font:500 12.5px/1.2 var(--mono);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.path li.gate{background:var(--brass-deep);border-color:var(--brass);color:var(--brass)}
+.path li.sep{background:none;border:0;padding:0 2px;color:var(--muted)}
+.router dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14.5px}
+.router dt{font:600 12px/1.6 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.router dd{margin:0}
+
+.steps{list-style:none;padding:0;max-width:none;gap:26px;counter-reset:s}
+.steps>li{display:flex;flex-direction:column;gap:10px;counter-increment:s}
+.steps label{display:flex;gap:10px;align-items:flex-start;font:600 17px/1.3 var(--sans);cursor:pointer}
+.steps label::before{content:counter(s,decimal-leading-zero);font:500 12px/1.9 var(--mono);color:var(--brass);order:-1}
+.steps input{width:20px;height:20px;accent-color:var(--green);margin:2px 0 0;flex:none}
+.steps input:checked+span{color:var(--muted);text-decoration:line-through}
+.code{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#07100d}
+.code__bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 12px;background:var(--surface-2);font:500 12px/1 var(--mono);color:var(--muted)}
+.code__bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy{flex:none;font:500 12px/1 var(--sans);color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.copy:hover{border-color:var(--green)}
+pre{margin:0;padding:12px;overflow-x:auto;font:400 12.5px/1.55 var(--mono);color:#d5e4dc;tab-size:2}
+pre code{background:none;padding:0;font:inherit}
+details{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details>summary{cursor:pointer;padding:10px 12px;font-weight:600;font-size:14.5px}
+details>div{padding:0 10px 10px;display:flex;flex-direction:column;gap:10px}
+.src{font-size:14px;gap:4px}
+footer{max-width:760px;margin:0 auto;padding:0 16px 48px;color:var(--muted);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="eyebrow">QlickFlow · Spring · Angular · Camunda 7</div>
+  <h1>Agentic Dev Playbook</h1>
+  <p class="lede">How to run a small team of AI agents on your microservices, drive it from your phone, and keep the decisions for yourself. Written for one reader: a tech lead who already has a private mirror and a spec-driven pack.</p>
+</header>
+
+<nav class="jump" aria-label="Sections"><div>
+  <a href="#model">Model</a><a href="#patterns">Patterns</a><a href="#multi">Multi-agent</a><a href="#blocks">Blocks</a><a href="#team">Your team</a><a href="#setup">Setup</a><a href="#daily">Daily</a><a href="#guardrails">Guardrails</a><a href="#grow">Grow</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+
+<section aria-label="Summary">
+  <ul class="rules">
+    <li><b>An agent is a model, tools and a loop.</b>The value comes when the loop closes on a real check: a build, a test, a screen.</li>
+    <li><b>Several agents buy three things.</b>Separate contexts, work in parallel, and a checker who did not write the code.</li>
+    <li><b>Your job moves up.</b>You write the spec, the gates and the conventions. The agents write the code and prove it.</li>
+  </ul>
+</section>
+
+<section id="model">
+  <span class="num">01</span>
+  <h2>The mental model</h2>
+  <figure><svg viewBox="0 0 360 356" role="img" aria-label="The agent loop: gather context, act with tools, verify, and repeat until the check passes"><defs><marker id="ar1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="bx gold" x="90" y="8" width="180" height="44" rx="8"/><text class="tx" x="180.0" y="27.0" text-anchor="middle">Goal</text><text class="ts" x="180.0" y="41.0" text-anchor="middle">with a pass / fail check</text><line class="ar" x1="180" y1="52" x2="180" y2="74" marker-end="url(#ar1)"/><rect class="bx " x="90" y="76" width="180" height="48" rx="8"/><text class="tx" x="180.0" y="97.0" text-anchor="middle">1 · Gather context</text><text class="ts" x="180.0" y="111.0" text-anchor="middle">brief · skills · code · MCP</text><line class="ar" x1="180" y1="124" x2="180" y2="146" marker-end="url(#ar1)"/><rect class="bx " x="90" y="148" width="180" height="48" rx="8"/><text class="tx" x="180.0" y="169.0" text-anchor="middle">2 · Act with tools</text><text class="ts" x="180.0" y="183.0" text-anchor="middle">edit · shell · MCP</text><line class="ar" x1="180" y1="196" x2="180" y2="218" marker-end="url(#ar1)"/><rect class="bx acc" x="90" y="220" width="180" height="48" rx="8"/><text class="tx" x="180.0" y="241.0" text-anchor="middle">3 · Verify</text><text class="ts" x="180.0" y="255.0" text-anchor="middle">build · tests · reviewer</text><line class="ar" x1="180" y1="268" x2="180" y2="296" marker-end="url(#ar1)"/><rect class="bx " x="90" y="298" width="180" height="48" rx="8"/><text class="tx" x="180.0" y="319.0" text-anchor="middle">Done</text><text class="ts" x="180.0" y="333.0" text-anchor="middle">PR + evidence of the check</text><path class="ar" d="M90 244 H44 V100 H88" marker-end="url(#ar1)"/><text class="ts" x="34" y="172" text-anchor="middle" transform="rotate(-90 34 172)">red: fix and retry</text><text class="ts" x="190" y="286" text-anchor="start">green</text></svg>
+    <figcaption>One agent, one loop. Everything you configure plugs into one of the three steps. Step 3 is the one that decides the quality of the result.</figcaption>
+  </figure>
+  <figure><svg viewBox="0 0 360 300" role="img" aria-label="Today you carry code and errors by hand between the bank PC and the chat; in the target setup the agent reads the mirror, builds and fixes by itself"><defs><marker id="ar2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><text class="tx" x="93" y="14" text-anchor="middle">TODAY</text><text class="ts" x="93" y="29" text-anchor="middle">you are the loop</text><text class="tx" x="273" y="14" text-anchor="middle">TARGET</text><text class="ts" x="273" y="29" text-anchor="middle">the agent is the loop</text><rect class="bx " x="20" y="44" width="146" height="40" rx="8"/><text class="tx" x="93.0" y="68.0" text-anchor="middle">Code on bank PC</text><rect class="bx " x="20" y="104" width="146" height="40" rx="8"/><text class="tx" x="93.0" y="121.0" text-anchor="middle">Photos to chat</text><text class="ts" x="93.0" y="135.0" text-anchor="middle">I guess what I cannot see</text><rect class="bx " x="20" y="164" width="146" height="40" rx="8"/><text class="tx" x="93.0" y="181.0" text-anchor="middle">HTML doc back</text><text class="ts" x="93.0" y="195.0" text-anchor="middle">not compiled</text><rect class="bx " x="20" y="224" width="146" height="40" rx="8"/><text class="tx" x="93.0" y="241.0" text-anchor="middle">You paste + build</text><text class="ts" x="93.0" y="255.0" text-anchor="middle">first real check</text><line class="ar" x1="93" y1="84" x2="93" y2="102" marker-end="url(#ar2)"/><line class="ar" x1="93" y1="144" x2="93" y2="162" marker-end="url(#ar2)"/><line class="ar" x1="93" y1="204" x2="93" y2="222" marker-end="url(#ar2)"/><path class="ar" d="M20 244 H8 V124 H18" marker-end="url(#ar2)"/><text class="ts" x="93" y="284" text-anchor="middle">error → new photo → new doc</text><rect class="bx " x="196" y="44" width="154" height="40" rx="8"/><text class="tx" x="273.0" y="61.0" text-anchor="middle">Mirror on GitHub</text><text class="ts" x="273.0" y="75.0" text-anchor="middle">private, no secrets</text><rect class="bx " x="196" y="104" width="154" height="40" rx="8"/><text class="tx" x="273.0" y="121.0" text-anchor="middle">Agent reads the code</text><text class="ts" x="273.0" y="135.0" text-anchor="middle">real files, real names</text><rect class="bx acc" x="196" y="164" width="154" height="40" rx="8"/><text class="tx" x="273.0" y="181.0" text-anchor="middle">Agent runs mvn / ng</text><text class="ts" x="273.0" y="195.0" text-anchor="middle">red → fixes itself</text><rect class="bx gold" x="196" y="224" width="154" height="40" rx="8"/><text class="tx" x="273.0" y="241.0" text-anchor="middle">PR + evidence</text><text class="ts" x="273.0" y="255.0" text-anchor="middle">you review on the phone</text><line class="ar" x1="273" y1="84" x2="273" y2="102" marker-end="url(#ar2)"/><line class="ar" x1="273" y1="144" x2="273" y2="162" marker-end="url(#ar2)"/><line class="ar" x1="273" y1="204" x2="273" y2="222" marker-end="url(#ar2)"/><text class="ts" x="273" y="284" text-anchor="middle">you decide, the agent iterates</text></svg>
+    <figcaption>What changes for you. Today the first real check of my code happens on your PC, after you paste it. In the target setup the agent runs the check before you see anything.</figcaption>
+  </figure>
+  <h3>Three misses from 26 November, and what would have caught them</h3>
+  <div class="scroll"><table>
+    <tr><th>What happened</th><th>Why I missed it</th><th>Caught by</th></tr>
+    <tr><td class="wrap">An import did not resolve in your IDE (350)</td><td>I could not compile in your module</td><td class="wrap">The agent's own <code>mvn verify</code></td></tr>
+    <tr><td class="wrap">The Excel export answered 500 in utilisateurs-ci (357)</td><td>I copied a pattern proven only in fund-management</td><td class="wrap">Calling the endpoint once during recette</td></tr>
+    <tr><td class="wrap">The table stayed editable in modification mode (358)</td><td>I read the Jira too narrowly</td><td class="wrap">A spec gate: you read the acceptance criteria before any code</td></tr>
+  </table></div>
+</section>
+
+<section id="patterns">
+  <span class="num">02</span>
+  <h2>Six patterns, from fixed to free</h2>
+  <p>A workflow follows a path you fixed in advance. An agent chooses its own path. Start with the simplest pattern that passes your check and add freedom only when the task needs it.</p>
+  <div class="cards">
+    <div class="card"><svg viewBox="0 0 150 64" role="img" aria-label="Three steps in sequence with a gate before the last one"><defs><marker id="ar5" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="bx " x="4" y="23" width="30" height="18" rx="4"/><rect class="bx " x="44" y="23" width="30" height="18" rx="4"/><polygon class="bx gold" points="88,24 96,32 88,40 80,32"/><rect class="bx " x="108" y="23" width="30" height="18" rx="4"/><line class="ar" x1="34" y1="32" x2="43" y2="32" marker-end="url(#ar5)"/><line class="ar" x1="74" y1="32" x2="79" y2="32" marker-end="url(#ar5)"/><line class="ar" x1="96" y1="32" x2="107" y2="32" marker-end="url(#ar5)"/></svg><h3>Prompt chaining</h3><p>Steps in sequence. A gate between two steps stops a bad output early.</p><p class="use"><b>Use:</b> Jira → spec → plan → tasks → code. This is your SDD pipeline.</p></div>
+    <div class="card"><svg viewBox="0 0 150 64" role="img" aria-label="One input routed to one of three specialists"><defs><marker id="ar6" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="bx " x="6" y="23" width="30" height="18" rx="4"/><rect class="bx " x="112" y="3" width="30" height="18" rx="4"/><rect class="bx acc" x="112" y="23" width="30" height="18" rx="4"/><rect class="bx " x="112" y="43" width="30" height="18" rx="4"/><line class="ar" x1="36" y1="32" x2="111" y2="12" marker-end="url(#ar6)"/><line class="ar" x1="36" y1="32" x2="111" y2="32" marker-end="url(#ar6)"/><line class="ar" x1="36" y1="32" x2="111" y2="52" marker-end="url(#ar6)"/></svg><h3>Routing</h3><p>Classify the input, then send it to the right specialist and the right model size.</p><p class="use"><b>Use:</b> a task tagged (back), (front) or (bpmn) goes to the matching implementer.</p></div>
+    <div class="card"><svg viewBox="0 0 150 64" role="img" aria-label="One task split into three parallel branches, then merged"><defs><marker id="ar7" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="bx " x="4" y="23" width="30" height="18" rx="4"/><rect class="bx " x="60" y="3" width="30" height="18" rx="4"/><rect class="bx " x="60" y="23" width="30" height="18" rx="4"/><rect class="bx " x="60" y="43" width="30" height="18" rx="4"/><rect class="bx " x="116" y="23" width="30" height="18" rx="4"/><line class="ar" x1="34" y1="32" x2="59" y2="12" marker-end="url(#ar7)"/><line class="ar" x1="90" y1="12" x2="115" y2="32" marker-end="url(#ar7)"/><line class="ar" x1="34" y1="32" x2="59" y2="32" marker-end="url(#ar7)"/><line class="ar" x1="90" y1="32" x2="115" y2="32" marker-end="url(#ar7)"/><line class="ar" x1="34" y1="32" x2="59" y2="52" marker-end="url(#ar7)"/><line class="ar" x1="90" y1="52" x2="115" y2="32" marker-end="url(#ar7)"/></svg><h3>Parallelization</h3><p>Independent pieces run at the same time, or the same question is asked several times.</p><p class="use"><b>Use:</b> back and front in separate worktrees. Three reviewers on one PR.</p></div>
+    <div class="card"><svg viewBox="0 0 150 64" role="img" aria-label="A lead exchanging with three workers"><defs><marker id="ar8" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="bx acc" x="60" y="2" width="30" height="18" rx="4"/><rect class="bx " x="8" y="44" width="30" height="18" rx="4"/><rect class="bx " x="60" y="44" width="30" height="18" rx="4"/><rect class="bx " x="112" y="44" width="30" height="18" rx="4"/><line class="ar" x1="66" y1="20" x2="30" y2="43" marker-end="url(#ar8)" marker-start="url(#ar8)"/><line class="ar" x1="75" y1="20" x2="75" y2="43" marker-end="url(#ar8)" marker-start="url(#ar8)"/><line class="ar" x1="84" y1="20" x2="120" y2="43" marker-end="url(#ar8)" marker-start="url(#ar8)"/></svg><h3>Orchestrator and workers</h3><p>A lead splits the work as it discovers it. The number of pieces is not known in advance.</p><p class="use"><b>Use:</b> a Sonar batch, or one change that crosses several microservices.</p></div>
+    <div class="card"><svg viewBox="0 0 150 64" role="img" aria-label="A writer and an evaluator in a loop"><defs><marker id="ar9" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="bx " x="16" y="23" width="30" height="18" rx="4"/><rect class="bx acc" x="104" y="23" width="30" height="18" rx="4"/><path class="ar" d="M46 27 Q75 4 104 27" marker-end="url(#ar9)"/><path class="ar" d="M104 37 Q75 60 46 37" marker-end="url(#ar9)"/></svg><h3>Evaluator and optimizer</h3><p>One writes, another judges against clear criteria, and they loop.</p><p class="use"><b>Use:</b> test-writer against coverage. A Flyway script against row counts.</p></div>
+    <div class="card"><svg viewBox="0 0 150 64" role="img" aria-label="An agent acting on its environment in a loop, with a human checkpoint"><defs><marker id="ar10" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="bx acc" x="16" y="23" width="30" height="18" rx="4"/><rect class="bx dash" x="104" y="23" width="30" height="18" rx="4"/><path class="ar" d="M46 27 Q75 4 104 27" marker-end="url(#ar10)"/><path class="ar" d="M104 37 Q75 60 46 37" marker-end="url(#ar10)"/><circle class="bx gold" cx="75" cy="32" r="5"/></svg><h3>Autonomous agent</h3><p>The model plans, acts and reads the result from the environment until done. A human can step in.</p><p class="use"><b>Use:</b> a bug hunt that starts from one log line.</p></div>
+  </div>
+</section>
+
+<section id="multi">
+  <span class="num">03</span>
+  <h2>Anatomy of a multi-agent setup</h2>
+  <figure><svg viewBox="0 0 360 304" role="img" aria-label="A lead agent briefs workers that each have their own context window; they report summaries and share state through files on disk"><defs><marker id="ar3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="bx gold" x="120" y="6" width="120" height="34" rx="8"/><text class="tx" x="180.0" y="27.0" text-anchor="middle">You (phone)</text><line class="ar" x1="180" y1="40" x2="180" y2="60" marker-end="url(#ar3)"/><text class="ts" x="188" y="54" text-anchor="start">goal + gates</text><rect class="bx acc" x="70" y="62" width="220" height="50" rx="8"/><text class="tx" x="180.0" y="84.0" text-anchor="middle">Lead agent</text><text class="ts" x="180.0" y="98.0" text-anchor="middle">plans · delegates · merges</text><rect class="bx " x="6" y="158" width="108" height="50" rx="8"/><text class="tx" x="60.0" y="180.0" text-anchor="middle">Reviewer</text><text class="ts" x="60.0" y="194.0" text-anchor="middle">read-only</text><rect class="bx " x="126" y="158" width="108" height="50" rx="8"/><text class="tx" x="180.0" y="180.0" text-anchor="middle">Back dev</text><text class="ts" x="180.0" y="194.0" text-anchor="middle">own worktree</text><rect class="bx " x="246" y="158" width="108" height="50" rx="8"/><text class="tx" x="300.0" y="180.0" text-anchor="middle">Front dev</text><text class="ts" x="300.0" y="194.0" text-anchor="middle">own worktree</text><line class="ar" x1="112" y1="112" x2="62" y2="156" marker-end="url(#ar3)" marker-start="url(#ar3)"/><line class="ar" x1="180" y1="112" x2="180" y2="156" marker-end="url(#ar3)" marker-start="url(#ar3)"/><line class="ar" x1="248" y1="112" x2="298" y2="156" marker-end="url(#ar3)" marker-start="url(#ar3)"/><text class="ts" x="8" y="138" text-anchor="start">brief ↓</text><text class="ts" x="352" y="138" text-anchor="end">↑ summary</text><line class="ar" x1="60" y1="208" x2="60" y2="240" marker-end="url(#ar3)" marker-start="url(#ar3)"/><line class="ar" x1="180" y1="208" x2="180" y2="240" marker-end="url(#ar3)" marker-start="url(#ar3)"/><line class="ar" x1="300" y1="208" x2="300" y2="240" marker-end="url(#ar3)" marker-start="url(#ar3)"/><rect class="bx gold" x="6" y="242" width="348" height="52" rx="8"/><text class="tx" x="180.0" y="265.0" text-anchor="middle">docs/specs/AER_LM-xxx/</text><text class="ts" x="180.0" y="279.0" text-anchor="middle">spec.md · plan.md · tasks.md · recette.md</text></svg>
+    <figcaption>The lead keeps the plan. Each worker starts with a clean context, does one job and returns a short summary. Files on disk are the shared memory, which is why your <code>docs/specs/</code> folder matters more than any prompt.</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th>Level</th><th>How they talk</th><th>Reach for it when</th></tr>
+    <tr><td>Subagents</td><td class="wrap">Inside one session. Each reports to the lead only.</td><td class="wrap">Default. Reviews, exploration, one task per worker.</td></tr>
+    <tr><td>Agent teams</td><td class="wrap">Separate sessions with a shared task list. Teammates message each other. Experimental, behind a flag.</td><td class="wrap">Later, for a large change where workers must coordinate.</td></tr>
+    <tr><td>Parallel sessions</td><td class="wrap">Independent sessions, one git worktree each. No talk.</td><td class="wrap">Two unrelated Jiras at the same time.</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Maker is never checker.</b> Reviewers are read-only and did not see the code being written.</li>
+    <li><b>Least privilege.</b> A reviewer gets Read and Grep. Only implementers get Edit and the shell.</li>
+    <li><b>Size the model to the job.</b> Strong model for specs and reviews, mid model for implementation, small model for search and notes.</li>
+    <li><b>It costs tokens.</b> Anthropic measured about 4× a chat for one agent and about 15× for a multi-agent system. Spend it on Jiras that deserve it.</li>
+  </ul>
+  <div class="note"><b>Stay with one agent when</b> the change is small, the steps depend on each other line by line, or you need a fast answer. Subagents share your usage limits.</div>
+</section>
+
+<section id="blocks">
+  <span class="num">04</span>
+  <h2>The building blocks</h2>
+  <div class="scroll"><table class="wide">
+    <tr><th>Block</th><th>What it is</th><th>In context</th><th>You use it for</th></tr>
+    <tr><td>CLAUDE.md</td><td class="wrap">Short brief at the repo root</td><td class="wrap">Always</td><td class="wrap">Stack, commands, rules that never bend</td></tr>
+    <tr><td>Skills</td><td class="wrap">A folder with a SKILL.md, run as <code>/name</code></td><td class="wrap">Only when used</td><td class="wrap">Procedures you repeat: <code>/feature</code>, recette, delivery notes</td></tr>
+    <tr><td>Subagents</td><td class="wrap">A Markdown file with its own prompt, tools and model</td><td class="wrap">Own window</td><td class="wrap">Your specialists</td></tr>
+    <tr><td>Hooks</td><td class="wrap">Scripts fired on events, outside the model</td><td class="wrap">Never</td><td class="wrap">Rules that must hold every time</td></tr>
+    <tr><td>MCP servers</td><td class="wrap">Connectors to tools and data</td><td class="wrap">Tool list</td><td class="wrap">GitHub, local database, a browser</td></tr>
+    <tr><td>Permissions</td><td class="wrap">allow / ask / deny rules in settings.json</td><td class="wrap">Never</td><td class="wrap">What runs without asking, what is refused</td></tr>
+    <tr><td>Remote Control</td><td class="wrap">Your phone as a window on the session running on your PC</td><td class="wrap">n/a</td><td class="wrap">Driving the work when you are on site</td></tr>
+    <tr><td>GitHub Action</td><td class="wrap">Claude Code inside the mirror's workflows</td><td class="wrap">n/a</td><td class="wrap">Automatic review on each PR, <code>@claude</code> in comments</td></tr>
+  </table></div>
+  <div class="note">A simple test to place a rule. If it is a fact, put it in CLAUDE.md. If it is a procedure, make it a skill. If it must never be broken, make it a hook or a deny rule: a model can forget an instruction, a script cannot.</div>
+</section>
+
+<section id="team">
+  <span class="num">05</span>
+  <h2>Your team on QlickFlow</h2>
+  <p>This is the pipeline from your own pack (<code>13-workflow-sdd.md</code>), drawn with its three gates. Reviewers are in green, your decisions in brass.</p>
+  <figure><svg viewBox="0 0 360 648" role="img" aria-label="The spec-driven pipeline for one Jira: spec, review, plan, review, parallel implementation, tests, security review, test hook, recette and pull request, with three human gates"><defs><marker id="ar4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="bx " x="70" y="6" width="220" height="36" rx="8"/><text class="tx" x="180.0" y="21.0" text-anchor="middle">jira.md</text><text class="ts" x="180.0" y="35.0" text-anchor="middle">Jira text, pasted as is</text><line class="ar" x1="180" y1="42" x2="180" y2="54" marker-end="url(#ar4)"/><rect class="bx " x="70" y="56" width="220" height="36" rx="8"/><text class="tx" x="180.0" y="71.0" text-anchor="middle">spec-writer</text><text class="ts" x="180.0" y="85.0" text-anchor="middle">writes spec.md</text><line class="ar" x1="180" y1="92" x2="180" y2="104" marker-end="url(#ar4)"/><rect class="bx acc" x="70" y="106" width="220" height="36" rx="8"/><text class="tx" x="180.0" y="121.0" text-anchor="middle">spec-reviewer</text><text class="ts" x="180.0" y="135.0" text-anchor="middle">checks every name in the code</text><line class="ar" x1="180" y1="142" x2="180" y2="158" marker-end="url(#ar4)"/><rect class="bx gold" x="60" y="160" width="240" height="28" rx="8"/><text class="tx" x="180.0" y="178.0" text-anchor="middle">GATE · you validate the spec</text><line class="ar" x1="180" y1="188" x2="180" y2="204" marker-end="url(#ar4)"/><rect class="bx " x="70" y="206" width="220" height="36" rx="8"/><text class="tx" x="180.0" y="221.0" text-anchor="middle">plan.md + tasks.md</text><text class="ts" x="180.0" y="235.0" text-anchor="middle">written from files actually read</text><line class="ar" x1="180" y1="242" x2="180" y2="254" marker-end="url(#ar4)"/><rect class="bx acc" x="70" y="256" width="220" height="36" rx="8"/><text class="tx" x="180.0" y="271.0" text-anchor="middle">spec-reviewer</text><text class="ts" x="180.0" y="285.0" text-anchor="middle">plan against the real code</text><line class="ar" x1="180" y1="292" x2="180" y2="308" marker-end="url(#ar4)"/><rect class="bx gold" x="60" y="310" width="240" height="28" rx="8"/><text class="tx" x="180.0" y="328.0" text-anchor="middle">GATE · you say go</text><line class="ar" x1="150" y1="338" x2="92" y2="354" marker-end="url(#ar4)"/><line class="ar" x1="210" y1="338" x2="268" y2="354" marker-end="url(#ar4)"/><rect class="bx " x="8" y="356" width="168" height="36" rx="8"/><text class="tx" x="92.0" y="371.0" text-anchor="middle">implementer-backend</text><text class="ts" x="92.0" y="385.0" text-anchor="middle">one commit per task</text><rect class="bx " x="184" y="356" width="168" height="36" rx="8"/><text class="tx" x="268.0" y="371.0" text-anchor="middle">implementer-frontend</text><text class="ts" x="268.0" y="385.0" text-anchor="middle">one commit per task</text><line class="ar" x1="92" y1="392" x2="150" y2="404" marker-end="url(#ar4)"/><line class="ar" x1="268" y1="392" x2="210" y2="404" marker-end="url(#ar4)"/><rect class="bx " x="70" y="406" width="220" height="36" rx="8"/><text class="tx" x="180.0" y="421.0" text-anchor="middle">test-writer</text><text class="ts" x="180.0" y="435.0" text-anchor="middle">style of the neighbour test class</text><line class="ar" x1="180" y1="442" x2="180" y2="454" marker-end="url(#ar4)"/><rect class="bx acc" x="70" y="456" width="220" height="36" rx="8"/><text class="tx" x="180.0" y="471.0" text-anchor="middle">security-reviewer</text><text class="ts" x="180.0" y="485.0" text-anchor="middle">reads the diff only</text><line class="ar" x1="180" y1="492" x2="180" y2="504" marker-end="url(#ar4)"/><rect class="bx dash" x="70" y="506" width="220" height="36" rx="8"/><text class="tx" x="180.0" y="521.0" text-anchor="middle">HOOK · tests-must-pass</text><text class="ts" x="180.0" y="535.0" text-anchor="middle">mvn verify / ng test · no model</text><line class="ar" x1="180" y1="542" x2="180" y2="554" marker-end="url(#ar4)"/><rect class="bx " x="70" y="556" width="220" height="36" rx="8"/><text class="tx" x="180.0" y="571.0" text-anchor="middle">recette.md + release-notes</text><text class="ts" x="180.0" y="585.0" text-anchor="middle">screens per profile · PR opened</text><line class="ar" x1="180" y1="592" x2="180" y2="608" marker-end="url(#ar4)"/><rect class="bx gold" x="60" y="610" width="240" height="28" rx="8"/><text class="tx" x="180.0" y="628.0" text-anchor="middle">GATE · you merge</text></svg>
+    <figcaption>Back and front run in parallel only when they touch different microservices. The hook near the end is a script, so no agent can talk its way past a red build.</figcaption>
+  </figure>
+  <div class="scroll"><table class="wide">
+    <tr><th>Agent</th><th>Job</th><th>Tools</th><th>Model</th></tr>
+    <tr><td>spec-writer</td><td class="wrap">Jira text to spec.md</td><td>Read, Grep, Write</td><td>opus</td></tr>
+    <tr><td>spec-reviewer</td><td class="wrap">Tries to refute the spec, then the plan, against the code</td><td>Read, Grep</td><td>opus</td></tr>
+    <tr><td>implementer-backend</td><td class="wrap">One (back) task, one commit</td><td>Read, Edit, Bash</td><td>sonnet</td></tr>
+    <tr><td>implementer-frontend</td><td class="wrap">One (front) task, one commit</td><td>Read, Edit, Bash</td><td>sonnet</td></tr>
+    <tr><td>test-writer</td><td class="wrap">Tests in the style of the neighbour class</td><td>Read, Edit, Bash</td><td>sonnet</td></tr>
+    <tr><td>security-reviewer</td><td class="wrap">Authorisations, injection, secrets, on the diff</td><td>Read, Grep</td><td>opus</td></tr>
+    <tr><td>release-notes</td><td class="wrap">Notes and the PR</td><td>Read, Bash</td><td>haiku</td></tr>
+    <tr><td>bpmn-guardian</td><td class="wrap">To add. Checks the BPMN against the Java contract: topics, variables, tenant</td><td>Read, Grep</td><td>opus</td></tr>
+  </table></div>
+  <h3>Which path for which task</h3>
+  <div class="router" id="router">
+    <div class="chips" role="group" aria-label="Type of task"></div>
+    <ol class="path" aria-live="polite"></ol>
+    <dl>
+      <dt>Pattern</dt><dd data-f="pattern"></dd>
+      <dt>You give</dt><dd data-f="give"></dd>
+      <dt>Watch</dt><dd data-f="watch"></dd>
+    </dl>
+  </div>
+</section>
+
+<section id="setup">
+  <span class="num">06</span>
+  <h2>Setup, step by step</h2>
+  <div class="scroll"><table>
+    <tr><th>Layer</th><th>What you need</th><th>Why</th></tr>
+    <tr><td>Machine</td><td class="wrap">Your personal PC, Windows, Git for Windows, kept awake</td><td class="wrap">The agent runs there. Git Bash runs the hooks.</td></tr>
+    <tr><td>Agent</td><td class="wrap">Claude Code, native install, with a Claude plan that includes it</td><td class="wrap">Runtime for subagents, skills, hooks, MCP</td></tr>
+    <tr><td>Code</td><td class="wrap">The private GitHub mirror, one folder per microservice, and the <code>gh</code> CLI</td><td class="wrap">The agent needs the real files</td></tr>
+    <tr><td>Build</td><td class="wrap">JDK 17 and 21, Maven, Node, Angular CLI 17</td><td class="wrap">The verify step. Without it the loop does not close.</td></tr>
+    <tr><td>Run</td><td class="wrap">Local PostgreSQL, local Camunda engine (3030, tenant QLICKFLOW), gateway in mock mode</td><td class="wrap">Recette on screens before the PR</td></tr>
+    <tr><td>Phone</td><td class="wrap">Claude app, Code tab</td><td class="wrap">Gates and status when you are on site</td></tr>
+    <tr><td>Connectors</td><td class="wrap">MCP: github, db (read-only), playwright</td><td class="wrap">PRs, data checks, screen checks</td></tr>
+    <tr><td>CI</td><td class="wrap">Claude Code GitHub Action on the mirror</td><td class="wrap">A second reviewer on every PR</td></tr>
+  </table></div>
+
+  <ol class="steps">
+    <li>
+      <label for="s1"><input type="checkbox" id="s1"><span>Install and check</span></label>
+      <p>In PowerShell, no administrator rights needed. Then open the mirror and start a session.</p>
+<div class="code"><div class="code__bar"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code>irm https://claude.ai/install.ps1 | iex
+claude --version
+cd C:\dev\qlickflow
+claude</code></pre></div>
+      <p>Inside the session, <code>/doctor</code> checks the install and <code>/permissions</code> lists the rules in force.</p>
+    </li>
+    <li>
+      <label for="s2"><input type="checkbox" id="s2"><span>Lay out the repo for agents</span></label>
+      <p>Same tree as in your pack. Everything an agent needs to know lives in the repo, never in a chat.</p>
+<div class="code"><div class="code__bar"><span>C:\dev\qlickflow</span><button type="button" class="copy">Copy</button></div><pre><code>CLAUDE.md                     short brief, always loaded
+.mcp.json                     connectors shared with the team
+.claude/
+  settings.json               permissions + hooks
+  agents/                     one .md per specialist
+  skills/feature/SKILL.md     the /feature pipeline
+  hooks/                      guard.mjs, tests-must-pass.mjs
+docs/
+  context/                    your 16-file pack
+  specs/AER_LM-xxx/           jira.md spec.md plan.md tasks.md recette.md notes.md
+fund-management-microservice/  utilisateurs-ci/  api-gateway-ci/  notifications-ci/
+fund-management-front/  portail-ci/</code></pre></div>
+    </li>
+    <li>
+      <label for="s3"><input type="checkbox" id="s3"><span>Write the brief</span></label>
+      <p>Keep it short. It is loaded in every session, so each line costs context every time. Long knowledge stays in <code>docs/context/</code>.</p>
+      <div class="code"><div class="code__bar"><span>CLAUDE.md</span><button type="button" class="copy">Copy</button></div><pre><code># QlickFlow — agent brief
+
+Mono-repo mirror, one folder per microservice:
+- fund-management-microservice/  Java 17 · Spring Boot 3.3.1 · hexagonal · Flyway · Camunda 7 external tasks
+- utilisateurs-ci/               Java 21 · Spring Boot 4.0.9 · layered (controller → facade → service)
+- api-gateway-ci/ · notifications-ci/
+- fund-management-front/         Angular 17 standalone · signals · Module Federation remote
+- portail-ci/                    Angular 17 NgModule shell
+
+## Commands
+- back:  `mvn -q -o verify`            (inside the microservice folder)
+- front: `npx ng test --watch=false`   (inside the front folder)
+- local start order and ports: docs/context/12-environnement-local.md
+
+## Non-negotiable
+- Read the target file before editing it. Never invent a class, field, endpoint or path.
+- A pattern that works in one microservice is not proven in another (Boot 3.3 vs Boot 4.0): check the service you are in.
+- Schema change = new Flyway script V&lt;n+1&gt;. Never edit an applied script.
+- Tests copy the style of the neighbouring test class.
+- No secret in the repo, the specs or the chat.
+- Deep context lives in docs/context/. Open the file you need, not all of them.
+
+## Workflow
+Every Jira goes through `/feature AER_LM-xxx`. Stop at each gate and wait for me.
+Finish every task with evidence: the command you ran and its last lines.</code></pre></div>
+    </li>
+    <li>
+      <label for="s4"><input type="checkbox" id="s4"><span>Create the specialists</span></label>
+      <p>One file per agent in <code>.claude/agents/</code>. Only <code>name</code> and <code>description</code> are required. The description is what makes the lead delegate, so write it as a trigger. Here are a maker and a checker. Claude Code writes the others from <code>00-PROMPT-CLAUDE-CODE.md</code>; compare them to these two.</p>
+      <div class="code"><div class="code__bar"><span>.claude/agents/implementer-backend.md</span><button type="button" class="copy">Copy</button></div><pre><code>---
+name: implementer-backend
+description: Implements one (back) task from docs/specs/&lt;JIRA&gt;/tasks.md in the Spring Boot microservices. Use for every task tagged (back).
+tools: Read, Glob, Grep, Edit, Write, Bash
+model: sonnet
+---
+
+You implement ONE task from tasks.md, then stop.
+
+1. Open plan.md and the files it lists. Read each target file fully before you edit it.
+2. Use only identifiers, constructors and packages that exist in the code you just read.
+3. fund-management is hexagonal: domain-core, application-service, data-access, application, container.
+   utilisateurs-ci is layered: controller → facade → service. Do not copy a pattern across the two.
+4. Schema change: add V&lt;n+1&gt; after checking the last script in db/migration.
+5. Run the task&#x27;s check inside the microservice folder (`mvn -q -o verify`). Red means not done.
+6. Commit: &quot;AER_LM-xxx Tn &lt;what&gt;&quot;. One commit per task.
+
+Return: files changed, the check command with its last lines, open questions. Nothing else.</code></pre></div>
+      <div class="code"><div class="code__bar"><span>.claude/agents/spec-reviewer.md</span><button type="button" class="copy">Copy</button></div><pre><code>---
+name: spec-reviewer
+description: Read-only reviewer. Checks spec.md or plan.md against the real code before anything is written. Use after spec-writer and after planning.
+tools: Read, Glob, Grep
+model: opus
+---
+
+You did not write this document. Your job is to find what is wrong with it.
+
+For every class, field, endpoint, route, permission code and Flyway version it names:
+grep the code and confirm it exists exactly as written. Quote file and line.
+
+Then check it against docs/context/11-conventions-et-pieges.md.
+
+Answer in two lists:
+- BLOCKING: wrong or unverified names, missing acceptance criteria, scope beyond the Jira.
+- NON-BLOCKING: improvements.
+
+Never edit a file. Never propose code.</code></pre></div>
+    </li>
+    <li>
+      <label for="s5"><input type="checkbox" id="s5"><span>Add the /feature skill</span></label>
+      <p>The skill is the conductor. <code>disable-model-invocation: true</code> means only you can start it. The line starting with <code>!</code> runs before the model reads the skill and pastes the result in.</p>
+      <div class="code"><div class="code__bar"><span>.claude/skills/feature/SKILL.md</span><button type="button" class="copy">Copy</button></div><pre><code>---
+name: feature
+description: Runs the spec-driven pipeline for one Jira (spec, plan, code, tests, review, PR) and resumes where it stopped.
+argument-hint: [AER_LM-xxx]
+disable-model-invocation: true
+---
+
+Jira: $ARGUMENTS. Working folder: docs/specs/$ARGUMENTS/
+
+Existing spec folders:
+!`ls docs/specs`
+
+Do the first step whose output is missing, then continue.
+
+1. No jira.md: ask me for the Jira text and save it word for word.
+2. No spec.md: spec-writer writes it, spec-reviewer reviews it.
+   GATE: show me the blocking points and open questions. Wait.
+3. No plan.md or tasks.md: write them from the real code. plan.md starts with &quot;Files read&quot;.
+   spec-reviewer checks the plan against the code.
+   GATE: wait for my go.
+4. Unchecked tasks: branch feature/$ARGUMENTS. (back) tasks go to implementer-backend,
+   (front) tasks to implementer-frontend, in parallel when they touch different microservices.
+5. test-writer adds tests in the style of the neighbouring test class.
+6. security-reviewer reviews `git diff main...HEAD`.
+7. Write recette.md: screen walkthrough per profile, then Postman.
+8. release-notes writes the notes and opens the PR to main.
+   GATE: never merge.
+
+Report on one phone screen: status, done, the one question that blocks (with options and your recommendation).</code></pre></div>
+    </li>
+    <li>
+      <label for="s6"><input type="checkbox" id="s6"><span>Install the guards</span></label>
+      <p>Deny rules win over ask, and ask wins over allow. A hook that exits with code 2 blocks the action and its message goes back to the agent. Both scripts are plain Node, so they run the same on Windows.</p>
+      <div class="code"><div class="code__bar"><span>.claude/settings.json</span><button type="button" class="copy">Copy</button></div><pre><code>{
+  &quot;permissions&quot;: {
+    &quot;allow&quot;: [
+      &quot;Bash(mvn *)&quot;,
+      &quot;Bash(npx ng *)&quot;,
+      &quot;Bash(git status)&quot;,
+      &quot;Bash(git diff *)&quot;,
+      &quot;Bash(git log *)&quot;,
+      &quot;Bash(git switch *)&quot;,
+      &quot;Bash(git add *)&quot;,
+      &quot;Bash(git commit *)&quot;
+    ],
+    &quot;ask&quot;: [
+      &quot;Bash(git push *)&quot;,
+      &quot;Bash(gh pr create *)&quot;
+    ],
+    &quot;deny&quot;: [
+      &quot;Read(**/.env)&quot;,
+      &quot;Read(**/.env.*)&quot;,
+      &quot;Read(**/application-local*.yaml)&quot;
+    ]
+  },
+  &quot;hooks&quot;: {
+    &quot;PreToolUse&quot;: [
+      {
+        &quot;matcher&quot;: &quot;Bash|PowerShell|Edit|Write&quot;,
+        &quot;hooks&quot;: [
+          { &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;node \&quot;$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\&quot;&quot; }
+        ]
+      }
+    ],
+    &quot;Stop&quot;: [
+      {
+        &quot;hooks&quot;: [
+          { &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;node \&quot;$CLAUDE_PROJECT_DIR/.claude/hooks/tests-must-pass.mjs\&quot;&quot;, &quot;timeout&quot;: 900 }
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+      <div class="code"><div class="code__bar"><span>.claude/hooks/guard.mjs</span><button type="button" class="copy">Copy</button></div><pre><code>// PreToolUse hook. Exit 2 blocks the tool call; stderr is shown to Claude as the reason.
+import { readFileSync, existsSync } from &#x27;node:fs&#x27;;
+
+const input = JSON.parse(readFileSync(0, &#x27;utf8&#x27;));
+const tool = input.tool_name;
+const args = input.tool_input ?? {};
+const block = (why) =&gt; { console.error(`Blocked: ${why}`); process.exit(2); };
+
+if (tool === &#x27;Bash&#x27; || tool === &#x27;PowerShell&#x27;) {
+  const cmd = String(args.command ?? &#x27;&#x27;);
+  const banned = [
+    [/git\s+push\b.*(--force|\s-f\b)/, &#x27;force push&#x27;],
+    [/git\s+push\b.*\b(main|develop)\b/, &#x27;direct push to main or develop: open a PR&#x27;],
+    [/git\s+reset\s+--hard/, &#x27;git reset --hard&#x27;],
+    [/\brm\s+-[a-z]*r/i, &#x27;recursive delete&#x27;],
+    [/flyway:(clean|repair)/, &#x27;flyway clean / repair&#x27;],
+    [/\bdrop\s+(table|schema|database)\b/i, &#x27;DROP statement&#x27;],
+  ];
+  for (const [pattern, why] of banned) if (pattern.test(cmd)) block(why);
+}
+
+if (tool === &#x27;Edit&#x27; || tool === &#x27;Write&#x27;) {
+  const path = String(args.file_path ?? &#x27;&#x27;).replaceAll(&#x27;\\&#x27;, &#x27;/&#x27;);
+  if (/(^|\/)\.env(\.|$)/.test(path)) block(&#x27;.env files hold secrets&#x27;);
+  if (/\/db\/migration\/V\d+__.+\.sql$/.test(path) &amp;&amp; existsSync(path)) {
+    block(&#x27;this Flyway script already exists: add V&lt;n+1&gt; instead&#x27;);
+  }
+}
+process.exit(0);</code></pre></div>
+      <div class="code"><div class="code__bar"><span>.claude/hooks/tests-must-pass.mjs</span><button type="button" class="copy">Copy</button></div><pre><code>// Stop hook. If code changed and its checks are red, exit 2 sends Claude back to work.
+import { readFileSync } from &#x27;node:fs&#x27;;
+import { execSync, spawnSync } from &#x27;node:child_process&#x27;;
+
+const input = JSON.parse(readFileSync(0, &#x27;utf8&#x27;));
+if (input.stop_hook_active) process.exit(0);   // already sent back once: let Claude stop
+
+const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+const changed = execSync(&#x27;git status --porcelain&#x27;, { cwd: root, encoding: &#x27;utf8&#x27; })
+  .split(&#x27;\n&#x27;).map((line) =&gt; line.slice(3)).filter(Boolean);
+
+const checks = [
+  [&#x27;fund-management-microservice/&#x27;, &#x27;mvn -q -o verify&#x27;],
+  [&#x27;utilisateurs-ci/&#x27;, &#x27;mvn -q -o verify&#x27;],
+  [&#x27;fund-management-front/&#x27;, &#x27;npx ng test --watch=false&#x27;],
+  [&#x27;portail-ci/&#x27;, &#x27;npx ng test --watch=false&#x27;],
+];
+
+for (const [folder, command] of checks) {
+  if (!changed.some((file) =&gt; file.startsWith(folder))) continue;
+  const run = spawnSync(command, { cwd: `${root}/${folder}`, shell: true, encoding: &#x27;utf8&#x27; });
+  if (run.status !== 0) {
+    const tail = `${run.stdout ?? &#x27;&#x27;}${run.stderr ?? &#x27;&#x27;}`.slice(-3000);
+    console.error(`${folder}: &quot;${command}&quot; is red.\n${tail}\nFix it, rerun, then finish.`);
+    process.exit(2);
+  }
+}
+process.exit(0);</code></pre></div>
+    </li>
+    <li>
+      <label for="s7"><input type="checkbox" id="s7"><span>Connect the tools</span></label>
+      <p>Three servers are enough to start. Each server adds tools to the context, so keep the list short. Set <code>GITHUB_PAT</code> (fine-grained token limited to the mirror) and <code>QF_LOCAL_DSN</code> (a read-only user on your local PostgreSQL) as Windows environment variables. In the session, <code>/mcp</code> shows the state of each server.</p>
+      <div class="code"><div class="code__bar"><span>.mcp.json</span><button type="button" class="copy">Copy</button></div><pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;github&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://api.githubcopilot.com/mcp/&quot;,
+      &quot;headers&quot;: { &quot;Authorization&quot;: &quot;Bearer ${GITHUB_PAT}&quot; }
+    },
+    &quot;db&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;@bytebase/dbhub&quot;, &quot;--dsn&quot;, &quot;${QF_LOCAL_DSN}&quot;]
+    },
+    &quot;playwright&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;@playwright/mcp@latest&quot;]
+    }
+  }
+}</code></pre></div>
+      <div class="note">Left out on purpose. Jira and Sonar are inside the bank network, which your personal PC cannot reach. Keep pasting the Jira text into <code>jira.md</code>, as your pack already says. The Atlassian MCP server only serves Atlassian Cloud sites.</div>
+    </li>
+    <li>
+      <label for="s8"><input type="checkbox" id="s8"><span>Take it on your phone</span></label>
+<div class="code"><div class="code__bar"><span>In the repo, on the PC</span><button type="button" class="copy">Copy</button></div><pre><code>claude remote-control</code></pre></div>
+      <p>Scan the QR code, or open the Claude app and tap Code. The session keeps running on the PC, so the PC must stay on. From an open session, <code>/remote-control</code> does the same.</p>
+    </li>
+    <li>
+      <label for="s9"><input type="checkbox" id="s9"><span>Run your first Jira</span></label>
+<div class="code"><div class="code__bar"><span>What you type, what comes back</span><button type="button" class="copy">Copy</button></div><pre><code>you    /feature AER_LM-360
+agent  No jira.md. Paste the Jira text.
+you    (paste)
+agent  spec.md written. spec-reviewer: 1 blocking, 2 questions.
+       Q1 Table read-only in modification mode, like creation? I recommend yes.
+you    valide la spec 360, Q1 = oui
+agent  plan.md: 4 files read, 3 tasks. Reviewer: all names found. Go?
+you    go
+agent  T1 T2 T3 done. mvn verify green, ng test green. PR #12 opened.</code></pre></div>
+      <p>Read the PR on GitHub, then pull the branch on the bank side. Run <code>/clear</code> before the next Jira so the next session starts with an empty context.</p>
+    </li>
+    <li>
+      <label for="s10"><input type="checkbox" id="s10"><span>Add a reviewer in CI</span></label>
+      <p>From a session, <code>/install-github-app</code> installs the GitHub app on the mirror and prepares the workflow PR. After the merge, <code>@claude</code> in a PR comment answers, and the review workflow comments each new PR.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="daily">
+  <span class="num">07</span>
+  <h2>Daily playbook</h2>
+  <div class="scroll"><table>
+    <tr><th>Moment</th><th>You send</th><th>You check</th></tr>
+    <tr><td>Morning</td><td class="wrap"><code>état</code></td><td class="wrap">Which Jiras wait at a gate</td></tr>
+    <tr><td>New Jira</td><td class="wrap"><code>/feature AER_LM-xxx</code>, then the Jira text</td><td class="wrap">Acceptance criteria and open questions</td></tr>
+    <tr><td>Gate</td><td class="wrap"><code>valide la spec 360, Q1 = oui</code></td><td class="wrap">The plan lists the files it read</td></tr>
+    <tr><td>Bug</td><td class="wrap">The log line, then: reproduce it with a failing test first</td><td class="wrap">The test is red before the fix and green after</td></tr>
+    <tr><td>Review</td><td class="wrap">Review PR 42 with three reviewers: conventions, security, tests</td><td class="wrap">Each finding quotes a file and a line</td></tr>
+    <tr><td>Unknown code</td><td class="wrap">Explore the monetique module and write what you find to docs/context</td><td class="wrap">The note says confirmed or to verify</td></tr>
+    <tr><td>End of Jira</td><td class="wrap">Update 14-historique-jiras.md and the microservice file</td><td class="wrap">The pack still matches the code</td></tr>
+  </table></div>
+  <h3>Four habits that change the result</h3>
+  <ul>
+    <li><b>Give the check with the task.</b> Name the command that must be green.</li>
+    <li><b>Point to files.</b> A path beats a description.</li>
+    <li><b>Ask for evidence.</b> The command and its last lines, never the word done.</li>
+    <li><b>Plan before code.</b> Read the plan on your phone. Changing a plan is cheap, changing a diff is slow.</li>
+  </ul>
+</section>
+
+<section id="guardrails">
+  <span class="num">08</span>
+  <h2>Guardrails for a bank project</h2>
+  <ul>
+    <li><b>No secret goes in.</b> Apigee and Vault credentials stay in environment variables. The deny rules refuse to read <code>.env</code> and <code>application-local*.yaml</code>, and the guard refuses to write them.</li>
+    <li><b>The mirror holds source code only.</b> Stay inside what your manager and the DSI validated: no customer data, no dump from a shared environment.</li>
+    <li><b>Local data only.</b> The database connector uses a read-only user on your own PostgreSQL.</li>
+    <li><b>Shared environments are yours.</b> DMZR, the shared Camunda engine and any deployment stay manual. The agent stops at a pull request.</li>
+    <li><b>Three human gates.</b> Spec, plan, merge. The guard refuses a push to main or develop.</li>
+    <li><b>Short tool list.</b> A connector that fetches outside content can carry hidden instructions. Add a server only if you trust it and need it.</li>
+    <li><b>One Jira per session.</b> A full context makes the agent forget early instructions.</li>
+  </ul>
+  <div class="note warn"><b>What a guard does not do.</b> A deny rule on reading a file blocks the Read tool. It does not stop a shell command that prints the same file. Keep secrets out of the mirror in the first place.</div>
+</section>
+
+<section id="grow">
+  <span class="num">09</span>
+  <h2>Grow your scope</h2>
+  <div class="scroll"><table>
+    <tr><th>Level</th><th>You can</th><th>Proof you can show</th></tr>
+    <tr><td>1 · Operator</td><td class="wrap">Brief, plan mode, a check with every task</td><td class="wrap">A Jira delivered by PR with build evidence</td></tr>
+    <tr><td>2 · Team designer</td><td class="wrap">Subagents, skills, hooks, spec-driven gates</td><td class="wrap">The <code>.claude/</code> folder, versioned and used by three developers</td></tr>
+    <tr><td>3 · Platform</td><td class="wrap">Your own MCP server, CI reviewers, a plugin that packages the setup</td><td class="wrap">A Spring Boot MCP server that exposes QlickFlow internals to the agents</td></tr>
+    <tr><td>4 · Agent engineer</td><td class="wrap">Agent SDK, evaluation sets, agents inside a product</td><td class="wrap">Measured results: lead time per Jira, defects found before review</td></tr>
+  </table></div>
+  <p>Level 3 is where your Spring skills pay most. Spring AI ships MCP server starters, so a tool for the agents is one annotated method. A sketch, with names invented for the example:</p>
+<div class="code"><div class="code__bar"><span>Spring AI MCP server (sketch)</span><button type="button" class="copy">Copy</button></div><pre><code>&lt;!-- pom.xml --&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-ai-starter-mcp-server-webmvc&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+# application.yaml
+spring.ai.mcp.server.protocol: STREAMABLE
+
+// One tool: what happened to a demande inside the engine
+@Service
+public class CamundaHistoryTools {
+
+    @McpTool(description = &quot;Activity history of a gestion-des-fonds instance, by business key&quot;)
+    public List&lt;ActivityStep&gt; history(String businessKey) {
+        return camundaHistoryClient.activities(businessKey);   // GET /history/activity-instance
+    }
+}</code></pre></div>
+  <p>Useful first tools: history of a process instance, last Flyway version per service, permission codes of a profile. Check which Spring AI line matches each service first, since yours run on Boot 3.3 and Boot 4.0.</p>
+  <ul>
+    <li><b>As a tech lead</b>, share the setup: commit <code>.claude/</code> and <code>.mcp.json</code>, then package it as a plugin for your teammates.</li>
+    <li><b>Measure</b> two numbers per sprint: Jiras merged with zero correction after review, and questions asked at gates. Both should go down.</li>
+    <li><b>Write conventions as checks.</b> Each entry of <code>11-conventions-et-pieges.md</code> that a script can test becomes a hook.</li>
+  </ul>
+</section>
+
+<section id="sources">
+  <span class="num">10</span>
+  <h2>Sources</h2>
+  <ul class="src">
+    <li><a href="https://code.claude.com/docs/en/sub-agents">Claude Code: subagents</a></li>
+    <li><a href="https://code.claude.com/docs/en/skills">Claude Code: skills</a></li>
+    <li><a href="https://code.claude.com/docs/en/hooks-guide">Claude Code: hooks guide</a></li>
+    <li><a href="https://code.claude.com/docs/en/mcp">Claude Code: MCP</a></li>
+    <li><a href="https://code.claude.com/docs/en/permissions">Claude Code: permissions</a></li>
+    <li><a href="https://code.claude.com/docs/en/remote-control">Claude Code: Remote Control</a></li>
+    <li><a href="https://code.claude.com/docs/en/agent-teams">Claude Code: agent teams</a></li>
+    <li><a href="https://code.claude.com/docs/en/github-actions">Claude Code: GitHub Actions</a></li>
+    <li><a href="https://code.claude.com/docs/en/best-practices">Claude Code: best practices</a></li>
+    <li><a href="https://code.claude.com/docs/en/setup">Claude Code: setup</a></li>
+    <li><a href="https://www.anthropic.com/research/building-effective-agents">Anthropic: Building effective agents</a></li>
+    <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic: How we built our multi-agent research system</a></li>
+    <li><a href="https://playwright.dev/docs/getting-started-mcp">Playwright MCP</a></li>
+    <li><a href="https://developer.atlassian.com/cloud/rovo-mcp/">Atlassian Rovo MCP server</a></li>
+    <li><a href="https://docs.spring.io/spring-ai/reference/api/mcp/mcp-server-boot-starter-docs.html">Spring AI: MCP server starters</a></li>
+  </ul>
+</section>
+
+</main>
+<footer>
+  <p><b>What was checked.</b> File formats, commands and field names come from the documentation pages above, read on 30 November 2026. The two hook scripts were run with Node 22 on sample inputs. Nothing here was run inside Claude Code on your repositories. Agent names and the pipeline come from your own pack.</p>
+</footer>
+
+<script>
+(function () {
+  var routes = [{"id": "feature", "label": "New feature Jira", "pattern": "Chaining with gates, then parallel workers", "path": ["/feature AER_LM-xxx", "spec-writer", "spec-reviewer", "GATE", "plan + tasks", "spec-reviewer", "GATE", "back ∥ front", "test-writer", "security-reviewer", "PR"], "give": "The Jira text and the maquettes.", "watch": "The acceptance criteria in spec.md. A missing criterion is a missing behaviour."}, {"id": "bug", "label": "Bug from a Kibana log", "pattern": "One agent in a tight loop", "path": ["main session, plan mode", "failing test that reproduces it", "fix", "tests-must-pass", "spec-reviewer on the diff"], "give": "The log line, the environment, the steps on screen.", "watch": "Ask for the failing test first. A fix without a red test is a guess."}, {"id": "sonar", "label": "Sonar / SAST batch", "pattern": "Orchestrator and workers", "path": ["lead groups the issues by module", "one worker per module, own worktree", "tests-must-pass", "security-reviewer", "one PR per module"], "give": "The issue list pasted from Sonar (rule, file, line).", "watch": "Workers must not touch the same file. Group by module, never by rule."}, {"id": "bpmn", "label": "BPMN change", "pattern": "Chaining with a contract check", "path": ["spec", "bpmn-guardian: topics, variables, tenant", "GATE", "implementer-backend: handlers", "test-writer", "recette on the local engine"], "give": "The .bpmn file and the rule that changes.", "watch": "Deployment to a shared engine stays yours. The agent stops at the local engine on 3030, tenant QLICKFLOW."}, {"id": "review", "label": "Review a colleague's PR", "pattern": "Parallel reviewers, then one voice", "path": ["gh pr diff", "reviewer: conventions", "reviewer: security", "reviewer: tests", "lead merges findings", "you post the comment"], "give": "The PR number.", "watch": "Three read-only reviewers see more than one. You sign the comment, so read it."}, {"id": "flyway", "label": "Flyway / data script", "pattern": "Writer and evaluator", "path": ["implementer-backend writes V<n+1>", "run on local PostgreSQL", "db MCP: counts and constraints, read-only", "spec-reviewer", "PR"], "give": "The source file (Excel, list) and the target tables.", "watch": "The guard hook refuses any edit to a script that already exists."}];
+  var root = document.getElementById('router');
+  var chips = root.querySelector('.chips');
+  var path = root.querySelector('.path');
+  function show(id) {
+    var r = routes.filter(function (x) { return x.id === id; })[0] || routes[0];
+    Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.id === r.id)); });
+    path.textContent = '';
+    r.path.forEach(function (stepName, i) {
+      if (i) { var s = document.createElement('li'); s.className = 'sep'; s.textContent = '→'; s.setAttribute('aria-hidden', 'true'); path.appendChild(s); }
+      var li = document.createElement('li'); li.textContent = stepName; if (stepName === 'GATE') li.className = 'gate'; path.appendChild(li);
+    });
+    ['pattern', 'give', 'watch'].forEach(function (k) { root.querySelector('[data-f="' + k + '"]').textContent = r[k]; });
+  }
+  routes.forEach(function (r) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = r.label; b.dataset.id = r.id;
+    b.addEventListener('click', function () { show(r.id); }); chips.appendChild(b);
+  });
+  show(routes[0].id);
+
+  Array.prototype.forEach.call(document.querySelectorAll('.copy'), function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.closest('.code').querySelector('code').textContent;
+      var done = function (label) { btn.textContent = label; setTimeout(function () { btn.textContent = 'Copy'; }, 1400); };
+      try { navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Select and copy'); }); }
+      catch (e) { done('Select and copy'); }
+    });
+  });
+
+  var KEY = 'agentic-playbook-steps';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  Array.prototype.forEach.call(document.querySelectorAll('.steps input'), function (box) {
+    box.checked = !!saved[box.id];
+    box.addEventListener('change', function () {
+      saved[box.id] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>
