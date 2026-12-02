@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>microservice-ocr — étape suivante</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0a1411;color:#e8f0eb;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 60px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:23px;line-height:1.2;margin:0}
+p{margin:0}
+ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.code{border:1px solid #25463c;border-radius:8px;overflow:hidden;background:#07100d}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;background:#163029;font:12px ui-monospace,Consolas,monospace;color:#9fb5ab}
+button{font:13px system-ui,sans-serif;color:#e8f0eb;background:#0b6b4f;border:1px solid #3cc393;border-radius:6px;padding:7px 14px;cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace;color:#d5e4dc}
+code{font:.9em ui-monospace,Consolas,monospace;background:#163029;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>microservice-ocr : une seule commande à lancer</h1>
+<ol>
+  <li>Clique sur « Copier ».</li>
+  <li>Colle dans le terminal d'IntelliJ (celui où tu as lancé la première commande), puis Entrée.</li>
+  <li>Envoie-moi la capture du résultat.</li>
+</ol>
+<div class="code"><div class="bar"><span>PowerShell</span><button type="button">Copier</button></div><pre><code>Add-Type -AssemblyName System.IO.Compression.FileSystem
+Get-ChildItem "$env:USERPROFILE\.m2\repository\com\bmci\q360\system" -Recurse -Filter "common-*.jar" | ForEach-Object { "--- " + $_.Name; [IO.Compression.ZipFile]::OpenRead($_.FullName).Entries.FullName | Select-String "BankDocumentDTO" }</code></pre></div>
+<p>La commande ne modifie rien. Elle ouvre les cinq jars <code>common-…</code> que tu as installés et cherche la classe <code>BankDocumentDTO</code> dedans.</p>
+</main>
+<script>
+var b = document.querySelector('button');
+b.addEventListener('click', function () {
+  var t = document.querySelector('pre code').textContent;
+  var done = function (l) { b.textContent = l; setTimeout(function () { b.textContent = 'Copier'; }, 1400); };
+  try { navigator.clipboard.writeText(t).then(function () { done('Copié'); }, function () { done('Sélectionne et copie'); }); }
+  catch (e) { done('Sélectionne et copie'); }
+});
+</script>
+</body>
+</html>
