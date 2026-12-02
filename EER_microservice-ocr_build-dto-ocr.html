@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>microservice-ocr — package dto.ocr does not exist</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1411;--s:#10201b;--s2:#163029;--l:#25463c;--t:#e8f0eb;--m:#9fb5ab;--g:#3cc393;--b:#d7ad52;--r:#e98171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 60px;display:flex;flex-direction:column;gap:22px}
+h1{font-size:24px;line-height:1.2;margin:0}
+h2{font-size:18px;margin:0;color:var(--b)}
+p{margin:0}
+.sub{color:var(--m);font-size:14px}
+.step{background:var(--s);border:1px solid var(--l);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.code{border:1px solid var(--l);border-radius:8px;overflow:hidden;background:#07100d}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;background:var(--s2);font:12px ui-monospace,Consolas,monospace;color:var(--m)}
+button{font:12px system-ui,sans-serif;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:6px;padding:6px 10px;cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace;color:#d5e4dc;white-space:pre}
+code{font:.9em ui-monospace,Consolas,monospace;background:var(--s2);padding:1px 5px;border-radius:4px}
+.scroll{overflow-x:auto;border:1px solid var(--l);border-radius:10px;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--l)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m);background:var(--s2)}
+tr:last-child td{border-bottom:0}
+.note{border-left:3px solid var(--b);background:var(--s);border-radius:6px;padding:10px 12px;font-size:14.5px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>microservice-ocr : « package dto.ocr does not exist »</h1>
+  <p class="sub">Module <code>skyid-application-service</code> · après <code>clean install</code> de commons · 02/12/2026</p>
+</header>
+
+<p>Le build arrive jusqu'à la compilation : Maven a donc bien trouvé <b>un</b> jar commons. Le problème est que ce jar-là ne fournit pas <code>dto.ocr</code>. Trois commandes disent pourquoi. À lancer dans le terminal d'IntelliJ (PowerShell).</p>
+
+<section class="step">
+  <h2>1. Retrouver le jar commons que tu viens d'installer</h2>
+  <div class="code"><div class="bar"><span>PowerShell</span><button type="button">Copier</button></div><pre><code>Get-ChildItem "$env:USERPROFILE\.m2\repository" -Recurse -Filter *.jar |
+  Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(-6) } |
+  Sort-Object LastWriteTime | Select-Object LastWriteTime, FullName</code></pre></div>
+  <p>Repère la ligne de commons. Son chemin donne le <b>groupId</b>, l'<b>artifactId</b> et la <b>version</b> installés.</p>
+</section>
+
+<section class="step">
+  <h2>2. Vérifier ce que contient ce jar</h2>
+  <p>Remplace le chemin par celui de l'étape 1.</p>
+  <div class="code"><div class="bar"><span>PowerShell</span><button type="button">Copier</button></div><pre><code>tar -tf "C:\Users\...\commons-x.y.z.jar" | Select-String "dto/ocr"</code></pre></div>
+</section>
+
+<section class="step">
+  <h2>3. Voir quelle version microservice-ocr utilise</h2>
+  <div class="code"><div class="bar"><span>PowerShell</span><button type="button">Copier</button></div><pre><code>cd C:\dev\microservice-ocr
+mvn dependency:tree -pl skyid-domain/skyid-application-service</code></pre></div>
+  <p>Cherche dans la sortie la ligne de commons (même artifactId qu'à l'étape 1) et note sa version.</p>
+</section>
+
+<section>
+  <h2>Lecture du résultat</h2>
+  <div class="scroll"><table>
+    <tr><th>Ce que tu vois</th><th>Cause</th><th>Correction</th></tr>
+    <tr><td>Étape 2 : des lignes <code>dto/ocr/…class</code>, et l'étape 3 affiche une <b>autre version</b> de commons</td><td>microservice-ocr pointe sur une version différente de celle que tu as installée. Maven prend l'ancienne, sans <code>dto.ocr</code>.</td><td>Envoie-moi les deux numéros de version : je te dis quel dépôt changer de branche.</td></tr>
+    <tr><td>Étape 2 : des lignes <code>BOOT-INF/classes/dto/ocr/…</code></td><td>Le jar commons est un jar exécutable Spring Boot. Il ne peut pas servir de bibliothèque.</td><td>Dans le dépôt commons, réinstalle avec la commande ci-dessous, puis relance le build de microservice-ocr.</td></tr>
+    <tr><td>Étape 2 : aucune ligne</td><td>La branche de commons que tu as construite ne contient pas le package.</td><td>Dans le dépôt commons, lance les deux commandes « branche » ci-dessous, bascule sur la branche trouvée, puis <code>mvn clean install</code>.</td></tr>
+    <tr><td>Étape 3 : aucune ligne commons</td><td>La dépendance n'est pas déclarée pour ce module.</td><td>Envoie-moi le <code>pom.xml</code> de <code>skyid-application-service</code> et le <code>pom.xml</code> racine : je te donne le bloc exact.</td></tr>
+  </table></div>
+</section>
+
+<section class="step">
+  <h2>Commande pour le cas « BOOT-INF »</h2>
+  <div class="code"><div class="bar"><span>PowerShell, dans le dépôt commons</span><button type="button">Copier</button></div><pre><code>mvn clean install "-Dspring-boot.repackage.skip=true"</code></pre></div>
+</section>
+
+<section class="step">
+  <h2>Commandes pour le cas « aucune ligne »</h2>
+  <div class="code"><div class="bar"><span>PowerShell, dans le dépôt commons</span><button type="button">Copier</button></div><pre><code>git fetch --all
+git log --all --oneline -- "*dto/ocr/*"</code></pre></div>
+  <p>Prends le premier identifiant de commit affiché, puis :</p>
+  <div class="code"><div class="bar"><span>PowerShell</span><button type="button">Copier</button></div><pre><code>git branch -a --contains IDENTIFIANT_DU_COMMIT</code></pre></div>
+</section>
+
+<div class="note">Si l'étape 1 n'affiche rien, ton Maven utilise un autre dépôt local que <code>.m2</code>. Cette commande donne son emplacement : <code>mvn help:evaluate "-Dexpression=settings.localRepository" -q -DforceStdout</code></div>
+<p class="sub">Je n'ai vu ni les pom ni le contenu du jar : le tableau couvre les causes possibles, il ne tranche pas à ta place.</p>
+</main>
+<script>
+Array.prototype.forEach.call(document.querySelectorAll('.code button'), function (b) {
+  b.addEventListener('click', function () {
+    var t = b.closest('.code').querySelector('code').textContent;
+    var done = function (l) { b.textContent = l; setTimeout(function () { b.textContent = 'Copier'; }, 1400); };
+    try { navigator.clipboard.writeText(t).then(function () { done('Copié'); }, function () { done('Sélectionne et copie'); }); }
+    catch (e) { done('Sélectionne et copie'); }
+  });
+});
+</script>
+</body>
+</html>
