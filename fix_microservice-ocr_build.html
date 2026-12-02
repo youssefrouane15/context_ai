@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>microservice-ocr – Corriger l'erreur « package dto.ocr does not exist »</title>
+<style>
+  :root { --bg:#0f1419; --card:#171e26; --line:#26313d; --txt:#d7dee6; --mut:#8b98a6; --acc:#4fa3ff; --ok:#3fb950; --warn:#e3b341; --code:#0b1016; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.55 -apple-system,Segoe UI,Roboto,Arial,sans-serif; }
+  .wrap { max-width:900px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--mut); margin-bottom:18px; }
+  .progress { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:8px 0 22px; }
+  .progress div { height:100%; width:0; background:var(--ok); transition:width .3s; }
+  .step { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  .step.done { border-color:var(--ok); opacity:.75; }
+  .head { display:flex; align-items:center; gap:10px; }
+  .head input { width:18px; height:18px; accent-color:var(--ok); }
+  .num { background:var(--acc); color:#000; font-weight:700; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .head h2 { font-size:16.5px; margin:0; }
+  p { margin:8px 0; }
+  ul { margin:6px 0; padding-left:20px; }
+  .why { color:var(--mut); font-size:13.5px; }
+  pre { position:relative; background:var(--code); border:1px solid var(--line); border-radius:6px; padding:12px 12px; margin:8px 0; overflow-x:auto; font:13px/1.5 Consolas,Menlo,monospace; color:#c9e3ff; }
+  .copy { position:absolute; top:6px; right:6px; background:var(--line); color:var(--txt); border:0; border-radius:4px; padding:3px 9px; font-size:12px; cursor:pointer; }
+  .copy:hover { background:var(--acc); color:#000; }
+  kbd { background:var(--line); border-radius:3px; padding:1px 6px; font-size:12.5px; }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:1px 8px; border-radius:10px; margin-right:6px; }
+  .a { background:#1f3b5c; color:#9cc9ff; } .b { background:#3d3417; color:#f0d27a; } .c { background:#3b1f2a; color:#ff9fb6; }
+  details { border-top:1px dashed var(--line); margin-top:10px; padding-top:8px; }
+  summary { cursor:pointer; color:var(--acc); font-weight:600; }
+  .note { border-left:3px solid var(--warn); background:#211d10; padding:8px 12px; border-radius:4px; margin:10px 0; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>microservice-ocr : erreur « package dto.ocr does not exist »</h1>
+  <div class="sub">Module en échec : <b>skyid-application-service</b> · 43 erreurs (DetectionService, OcrService, OcrDocumentMapper)</div>
+
+  <div class="note"><b>Diagnostic :</b> le projet compile normalement ailleurs (CI, collègues). Le code n'est donc pas en cause. Le problème vient de votre <b>environnement local</b> : la configuration Maven, le cache <code>.m2</code>, une librairie interne absente, ou du code généré qui n'a pas été produit. Suivez les étapes dans l'ordre et arrêtez-vous dès que la compilation passe.</div>
+
+  <div class="progress"><div id="bar"></div></div>
+
+  <div class="step">
+    <div class="head"><input type="checkbox"><span class="num">1</span><h2>Identifier d'où vient <code>dto.ocr</code></h2></div>
+    <p>Dans IntelliJ, ouvrez <code>DetectionServiceImpl.java</code> et regardez la ligne 13 : <code>import dto.ocr.<b>XXX</b>;</code>. Notez le nom de la classe <b>XXX</b>.</p>
+    <ul>
+      <li><kbd>Ctrl</kbd>+<kbd>N</kbd>, tapez <b>XXX</b>, puis cochez <b>« Include non-project items »</b>.</li>
+      <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>, cherchez <code>package dto.ocr</code> avec le périmètre <b>« All Places »</b>.</li>
+    </ul>
+    <p>Le résultat détermine la suite :</p>
+    <ul>
+      <li><span class="tag a">Cas A</span>La classe est dans un <b>jar</b> (External Libraries) ou n'est trouvée nulle part : c'est une dépendance. Passez aux étapes 2, 3 et 4A.</li>
+      <li><span class="tag b">Cas B</span>Le <code>pom.xml</code> contient un plugin <code>openapi-generator</code>, <code>swagger</code>, <code>jaxb</code> ou <code>jsonschema2pojo</code> configuré avec <code>dto.ocr</code> : c'est du code généré. Passez à l'étape 4B.</li>
+      <li><span class="tag c">Cas C</span>La classe existe en source dans un autre module du projet : passez à l'étape 4C.</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="head"><input type="checkbox"><span class="num">2</span><h2>Vérifier la configuration Maven d'IntelliJ</h2></div>
+    <p class="why">C'est la cause la plus fréquente quand un projet compile chez les autres mais pas chez soi.</p>
+    <p>Ouvrez <b>File › Settings › Build, Execution, Deployment › Build Tools › Maven</b> et vérifiez :</p>
+    <ul>
+      <li><b>User settings file</b> pointe vers le <code>settings.xml</code> de la BMCI, celui qui déclare le Nexus/Artifactory interne. Demandez-le à l'équipe si vous ne l'avez pas.</li>
+      <li><b>Work offline</b> est <b>décoché</b>.</li>
+      <li><b>Maven home</b> est la même version que celle de l'équipe ou du Jenkinsfile.</li>
+      <li>Dans <b>Maven › Runner › JRE</b> et <b>Project Structure › SDK</b>, la version du JDK correspond à <code>java.version</code> / <code>maven.compiler.release</code> dans le pom racine.</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="head"><input type="checkbox"><span class="num">3</span><h2>Forcer le rechargement des dépendances et recompiler en ligne de commande</h2></div>
+    <p>Ouvrez le terminal IntelliJ (<kbd>Alt</kbd>+<kbd>F12</kbd>) à la racine de <code>C:\dev\microservice-ocr</code> :</p>
+<pre><button class="copy">Copier</button>mvn -U clean install -DskipTests</pre>
+    <p>Si le <code>settings.xml</code> de la banque n'est pas dans <code>%USERPROFILE%\.m2\</code>, précisez son chemin :</p>
+<pre><button class="copy">Copier</button>mvn -U -s "C:\chemin\vers\settings.xml" clean install -DskipTests</pre>
+    <p>Si l'erreur persiste, supprimez le cache local de la librairie concernée (ou tout <code>com\bmci</code>), puis relancez la commande :</p>
+<pre><button class="copy">Copier</button>Remove-Item -Recurse -Force "$env:USERPROFILE\.m2\repository\com\bmci"</pre>
+    <p class="why">Si Maven affiche « Could not resolve dependencies… » ou une erreur 401/403, le problème vient de l'accès au Nexus : il manque le <code>settings.xml</code> ou vos identifiants.</p>
+  </div>
+
+  <div class="step">
+    <div class="head"><input type="checkbox"><span class="num">4</span><h2>Corriger selon le cas trouvé à l'étape 1</h2></div>
+
+    <p><span class="tag a">Cas A</span><b>Librairie interne absente ou périmée</b> (par exemple <code>common-library</code>, <code>sab-library</code>, ou un jar fourni par Indatacore)</p>
+    <ul>
+      <li>Repérez la dépendance dans le pom et comparez la version demandée avec celle présente dans <code>.m2</code>.</li>
+      <li>Si la librairie n'est pas publiée sur le Nexus, clonez son dépôt et installez-la localement, puis recompilez <code>microservice-ocr</code> :</li>
+    </ul>
+<pre><button class="copy">Copier</button>cd C:\dev\common-library
+mvn clean install -DskipTests
+cd C:\dev\microservice-ocr
+mvn clean install -DskipTests</pre>
+
+    <p><span class="tag b">Cas B</span><b>Code généré non produit</b></p>
+    <ul>
+      <li>Vérifiez si le plugin de génération est déclaré dans un <code>&lt;profile&gt;</code>. Si oui, activez ce profil dans le panneau Maven (Profiles) ou en ligne de commande :</li>
+    </ul>
+<pre><button class="copy">Copier</button>mvn clean install -DskipTests -P&lt;nom-du-profil&gt;</pre>
+    <ul>
+      <li>Vérifiez que le fichier de spécification (<code>.yaml</code>, <code>.json</code>, <code>.xsd</code>) indiqué dans <code>inputSpec</code> existe bien. S'il s'agit d'une URL interne, vérifiez qu'elle est accessible depuis votre poste.</li>
+      <li>Après la génération : clic droit sur <code>target/generated-sources</code> › <b>Mark Directory as › Generated Sources Root</b>.</li>
+    </ul>
+
+    <p><span class="tag c">Cas C</span><b>Source présente dans un autre module</b></p>
+    <ul>
+      <li>Ajoutez ce module comme dépendance dans <code>skyid-domain/skyid-application-service/pom.xml</code>, ou vérifiez que la dépendance existante n'a pas été supprimée par erreur :</li>
+    </ul>
+<pre><button class="copy">Copier</button>&lt;dependency&gt;
+  &lt;groupId&gt;com.bmci.q360.system&lt;/groupId&gt;
+  &lt;artifactId&gt;NOM-DU-MODULE&lt;/artifactId&gt;
+  &lt;version&gt;${project.version}&lt;/version&gt;
+&lt;/dependency&gt;</pre>
+  </div>
+
+  <div class="step">
+    <div class="head"><input type="checkbox"><span class="num">5</span><h2>Recharger le projet dans IntelliJ et relancer</h2></div>
+    <ul>
+      <li>Panneau Maven › bouton <b>« Reload All Maven Projects »</b> (icône ↻).</li>
+      <li>Si IntelliJ affiche encore des erreurs alors que Maven compile : <b>File › Invalidate Caches › Invalidate and Restart</b>.</li>
+      <li>Relancez <b>clean install</b> depuis le panneau Maven.</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="head"><input type="checkbox"><span class="num">6</span><h2>Si rien ne marche : comparer avec la CI</h2></div>
+    <ul>
+      <li>Ouvrez le <code>Jenkinsfile</code> à la racine du projet et repérez la commande Maven exacte : profil, <code>settings.xml</code>, options. Reproduisez-la en local.</li>
+      <li>Vérifiez que vous êtes sur la bonne branche (celle déployée en production) :</li>
+    </ul>
+<pre><button class="copy">Copier</button>git branch -a
+git checkout &lt;branche-de-prod&gt;
+git pull</pre>
+    <ul>
+      <li>Demandez à un collègue chez qui le projet compile de vous envoyer son <code>settings.xml</code> et sa version de JDK.</li>
+    </ul>
+  </div>
+
+  <div class="note">À m'envoyer si ça bloque : la ligne <code>import dto.ocr…</code>, le résultat de l'étape 1 (cas A, B ou C) et les 30 premières lignes d'erreur de la commande de l'étape 3. Retirez les URL internes, mots de passe et tokens.</div>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => {
+    const t = b.parentElement.innerText.replace(/^Copier\s*/, '').replace(/^Copié\s*/, '');
+    navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copié'; setTimeout(() => b.textContent = 'Copier', 1500); });
+  }));
+  const boxes = [...document.querySelectorAll('.step input')];
+  const bar = document.getElementById('bar');
+  const upd = () => {
+    boxes.forEach(x => x.closest('.step').classList.toggle('done', x.checked));
+    bar.style.width = (100 * boxes.filter(x => x.checked).length / boxes.length) + '%';
+  };
+  boxes.forEach(x => x.addEventListener('change', upd));
+</script>
+</body>
+</html>
