@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EER - Exporter un dossier en txt pour Claude Code</title>
+<style>body{background:#0d1210;color:#e6efe9;font:15px/1.55 Segoe UI,Arial,sans-serif;margin:0;padding:18px;max-width:900px;margin:auto}
+h1{color:#fff;background:linear-gradient(90deg,#0B6B4F,#07402F);padding:14px 16px;border-radius:10px;font-size:20px;border-left:5px solid #B8892C}
+h2{color:#B8892C;font-size:17px;margin-top:26px}.b{background:#121a17;border:1px solid #1f3a30;border-radius:8px;margin:10px 0}
+.h{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#07402F;border-radius:8px 8px 0 0;font-size:13px}
+button{background:#B8892C;color:#111;border:0;border-radius:5px;padding:4px 10px;font-weight:600;cursor:pointer}
+pre{margin:0;padding:10px;overflow:auto;font:13px Consolas,monospace;white-space:pre}code{background:#1b2a24;padding:1px 5px;border-radius:4px;color:#f1d79a}
+.n{background:#1a1609;border-left:4px solid #B8892C;padding:8px 12px;border-radius:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #1f3a30;padding:6px;text-align:left;font-size:14px}th{background:#07402F}
+details summary{cursor:pointer;color:#B8892C}</style></head><body>
+<h1>Exporter le contenu d'un dossier en .txt pour Claude Code</h1>
+<p class="n">Principe : tu te places dans un dossier, tu lances <b>une seule commande</b>, et tout le contenu du dossier part dans un fichier .txt. Le script lit seulement : il ne modifie rien dans ton code.</p>
+
+<h2>Étape 1 — Une seule fois : enregistrer le script</h2>
+<p>Copie le script complet (bas de page), colle-le dans le Bloc-notes et enregistre-le sous <code>C:\dev\export-module.ps1</code>. Dans « Type », choisis « Tous les fichiers ».</p>
+
+<h2>Étape 2 — À chaque export : se placer dans le dossier et lancer</h2>
+<p>Ouvre PowerShell (ou le terminal d'IntelliJ), puis :</p>
+<div class="b"><div class="h"><span>Exemple : tout onboarding-pp</span><button onclick="cp(this)">Copier</button></div><pre>cd C:\dev\microservice-onboarding-pp
+powershell -ExecutionPolicy Bypass -File C:\dev\export-module.ps1</pre></div>
+<p>Si tu veux <b>un seul .txt pour tout</b> le dossier, même pour un projet avec des modules :</p>
+<div class="b"><div class="h"><span>Un seul fichier</span><button onclick="cp(this)">Copier</button></div><pre>powershell -ExecutionPolicy Bypass -File C:\dev\export-module.ps1 -OneFile</pre></div>
+<p>Tu peux te placer dans n'importe quel dossier : un module, un package, le dossier resources…</p>
+<div class="b"><div class="h"><span>Exemple : seulement le module container</span><button onclick="cp(this)">Copier</button></div><pre>cd C:\dev\microservice-onboarding-pp\onboarding-pp-container
+powershell -ExecutionPolicy Bypass -File C:\dev\export-module.ps1</pre></div>
+<table><tr><th>Où tu es</th><th>Ce que tu obtiens</th></tr>
+<tr><td>Racine d'un projet Maven (avec des modules)</td><td>Un .txt par module, plus <code>_racine</code> (pom parent, Jenkinsfile…)</td></tr>
+<tr><td>Racine d'un projet avec <code>-OneFile</code></td><td>Un seul fichier <code>&lt;projet&gt;___tout.txt</code></td></tr>
+<tr><td>Tout autre dossier</td><td>Un seul fichier, au nom du dossier</td></tr></table>
+<p>Optionnel, pour certains modules seulement : <code>-Modules onboarding-pp-domain,onboarding-pp-common</code></p>
+
+<h2>Étape 3 — Récupérer et vérifier</h2>
+<p>Les fichiers sont créés dans <code>Bureau\export-claude\&lt;nom-du-projet&gt;\</code>. Le chemin s'affiche à la fin.</p>
+<div class="b"><div class="h"><span>Ouvrir le dossier de sortie</span><button onclick="cp(this)">Copier</button></div><pre>explorer $env:USERPROFILE\Desktop\export-claude</pre></div>
+<p class="n"><b>Avant de partager :</b> ouvre chaque .txt, fais Ctrl+F <code>MASKED</code> et vérifie les <code>application*.yaml</code> et <code>.properties</code>. Les mots de passe entre guillemets sont masqués automatiquement, mais une valeur sans guillemets peut passer. Ne sors du PC BMCI que ce que la banque autorise.</p>
+
+<h2>Étape 4 — Côté Claude Code</h2>
+<p>Dépose les .txt dans <code>inbox/</code> du dépôt <code>bmci-eer</code>, puis envoie à Claude Code :</p>
+<div class="b"><div class="h"><span>Message pour Claude Code</span><button onclick="cp(this)">Copier</button></div><pre>Les fichiers inbox/*.txt sont des exports de code (marqueurs &lt;&lt;&lt;&lt;&lt;&lt; FILE ... &gt;&gt;&gt;&gt;&gt;&gt;). Pour chacun : node local/unbundle.mjs inbox/&lt;fichier&gt;.txt &lt;dossier-du-depot&gt;, verifie que le resultat affiche 0 en erreur, puis liste-moi les fichiers non UTF-8 a verifier et les valeurs MASKED a remplacer par des variables d&#x27;environnement.</pre></div>
+<p>Le fichier <code>unbundle.mjs</code> est joint : à mettre dans <code>local/</code> du dépôt.</p>
+
+<h2>Si ça bloque</h2>
+<table><tr><th>Message</th><th>Action</th></tr>
+<tr><td>« l'exécution de scripts est désactivée »</td><td>Tu as oublié <code>-ExecutionPolicy Bypass</code> : utilise la commande exacte de l'étape 2.</td></tr>
+<tr><td>« Impossible de trouver le chemin C:\dev\export-module.ps1 »</td><td>Le fichier a été enregistré en <code>.ps1.txt</code> : renomme-le.</td></tr>
+<tr><td>« Module introuvable »</td><td>Le message liste les modules disponibles : reprends un nom exact.</td></tr></table>
+
+<h2>Script complet — export-module.ps1</h2>
+<details><summary>Afficher le script</summary><div class="b"><div class="h"><span>C:\dev\export-module.ps1</span><button onclick="cp(this)">Copier</button></div><pre>&lt;#
+  Met le contenu d&#x27;un dossier dans des fichiers texte, pour Claude Code.
+  Compatible Windows PowerShell 5.1. Lecture seule : rien n&#x27;est modifie dans le dossier.
+
+  Utilisation la plus simple : se placer dans le dossier, puis lancer le script.
+    cd C:\dev\microservice-onboarding-pp
+    powershell -ExecutionPolicy Bypass -File C:\dev\export-module.ps1
+
+  - Dossier d&#x27;un projet Maven (avec des modules) : un fichier par module + un fichier _racine.
+  - Tout autre dossier (un module, un package...) : un seul fichier.
+  - -OneFile : force un seul fichier pour tout le dossier.
+  - -Modules a,b : seulement ces modules.
+#&gt;
+param(
+    [Alias(&#x27;Repo&#x27;)][string]$Folder = (Get-Location).Path,
+    [string[]]$Modules = @(),
+    [switch]$OneFile,
+    [string]$Out = (Join-Path $env:USERPROFILE &#x27;Desktop\export-claude&#x27;)
+)
+$ErrorActionPreference = &#x27;Stop&#x27;
+
+$Folder = (Resolve-Path $Folder).Path.TrimEnd(&#x27;\&#x27;, &#x27;/&#x27;)
+# Les chemins sont ecrits par rapport a la racine du depot git (pour reconstruire au bon endroit)
+$Repo = $Folder
+try {
+    $top = (git -C $Folder rev-parse --show-toplevel 2&gt;$null)
+    if ($LASTEXITCODE -eq 0 -and $top) { $Repo = (Resolve-Path $top).Path.TrimEnd(&#x27;\&#x27;, &#x27;/&#x27;) }
+} catch {}
+$repoName = Split-Path $Repo -Leaf
+$Out      = Join-Path $Out $repoName
+New-Item -ItemType Directory -Force -Path $Out | Out-Null
+
+$extensions  = @(&#x27;.java&#x27;, &#x27;.xml&#x27;, &#x27;.yaml&#x27;, &#x27;.yml&#x27;, &#x27;.properties&#x27;, &#x27;.sql&#x27;, &#x27;.wsdl&#x27;, &#x27;.xsd&#x27;, &#x27;.json&#x27;, &#x27;.md&#x27;, &#x27;.ftl&#x27;, &#x27;.html&#x27;, &#x27;.txt&#x27;, &#x27;.sh&#x27;, &#x27;.cmd&#x27;)
+$namedFiles  = @(&#x27;Jenkinsfile&#x27;, &#x27;Dockerfile&#x27;, &#x27;.gitignore&#x27;)
+$configExt   = @(&#x27;.yaml&#x27;, &#x27;.yml&#x27;, &#x27;.properties&#x27;, &#x27;.json&#x27;)
+$excludeDirs = &#x27;[\\/](target|\.idea|\.git|\.mvn|\.vscode|node_modules|logs|out|bin|build)([\\/]|$)&#x27;
+$secretWords = &#x27;(password|passwd|pwd|secret|token|api[-_.]?key|client[-_.]?secret|private[-_.]?key|credential)&#x27;
+$maxBytes    = 1MB
+
+$utf8Strict = New-Object System.Text.UTF8Encoding($false, $true)
+$utf8NoBom  = New-Object System.Text.UTF8Encoding($false)
+$latin      = [System.Text.Encoding]::GetEncoding(1252)
+$sha        = [System.Security.Cryptography.SHA256]::Create()
+
+function Get-Rel([string]$full) {
+    return $full.Substring($Repo.Length + 1).Replace(&#x27;\&#x27;, &#x27;/&#x27;)
+}
+
+function Read-Source([string]$path) {
+    $bytes = [System.IO.File]::ReadAllBytes($path)
+    if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+        if ($bytes.Length -eq 3) { $bytes = [byte[]]@() } else { $bytes = $bytes[3..($bytes.Length - 1)] }
+    }
+    if ([Array]::IndexOf($bytes, [byte]0) -ge 0) { return $null }   # binaire
+    try { return @{ Text = $utf8Strict.GetString($bytes); Encoding = &#x27;UTF-8&#x27; } } catch {}
+    # Fichier non UTF-8 : decodage ligne par ligne (UTF-8 si valide, sinon Windows-1252)
+    $sb = New-Object System.Text.StringBuilder; $start = 0; $mixed = $false
+    for ($i = 0; $i -le $bytes.Length; $i++) {
+        if ($i -eq $bytes.Length -or $bytes[$i] -eq 10) {
+            $len = $i - $start
+            if ($len -gt 0) {
+                try   { [void]$sb.Append($utf8Strict.GetString($bytes, $start, $len)); $mixed = $true }
+                catch { [void]$sb.Append($latin.GetString($bytes, $start, $len)) }
+            }
+            if ($i -lt $bytes.Length) { [void]$sb.Append(&quot;`n&quot;) }
+            $start = $i + 1
+        }
+    }
+    $enc = &#x27;WINDOWS-1252&#x27;; if ($mixed) { $enc = &#x27;MIXED-UTF8-1252&#x27; }
+    return @{ Text = $sb.ToString(); Encoding = $enc }
+}
+
+function Hide-Secrets([string[]]$lines, [bool]$isConfig, [ref]$count) {
+    for ($i = 0; $i -lt $lines.Length; $i++) {
+        $l = $lines[$i]
+        # identifiants dans une URL : scheme://user:motdepasse@hote
+        if ($l -match &#x27;://[^:/\s@]+:[^@\s]+@&#x27;) {
+            $l = $l -replace &#x27;(://[^:/\s@]+:)[^@\s]+@&#x27;, &#x27;$1***MASKED***@&#x27;; $count.Value++
+        }
+        if ($isConfig -and $l -notmatch &#x27;^\s*[#!]&#x27; -and $l -match (&#x27;^(?&lt;k&gt;[^:=]*&#x27; + $secretWords + &#x27;[^:=]*[:=]\s*)(?&lt;v&gt;\S.*)$&#x27;)) {
+            $k = $Matches[&#x27;k&#x27;]; $raw = $Matches[&#x27;v&#x27;]
+            if ($raw -match &#x27;^(?&lt;q&gt;[&quot;&#x27;&#x27;])(?&lt;val&gt;.*?)\k&lt;q&gt;(?&lt;rest&gt;.*)$&#x27;) {
+                # valeur entre guillemets : on ne masque que le contenu, le reste de la ligne est garde
+                if ($Matches[&#x27;val&#x27;] -notmatch &#x27;^\$\{[A-Za-z0-9_.\-]+\}$&#x27;) {
+                    $l = $k + $Matches[&#x27;q&#x27;] + &#x27;***MASKED***&#x27; + $Matches[&#x27;q&#x27;] + $Matches[&#x27;rest&#x27;]; $count.Value++
+                }
+            } elseif ($raw.Trim() -notmatch &#x27;^\$\{[A-Za-z0-9_.\-]+\}$&#x27; -and $raw.Trim() -ne &#x27;***MASKED***&#x27;) {
+                $l = $k + &#x27;***MASKED***&#x27;; $count.Value++
+            }
+        }
+        $lines[$i] = $l
+    }
+    return , $lines
+}
+
+function Export-Files([string]$label, [System.IO.FileInfo[]]$files) {
+    $branch = &#x27;?&#x27;; $commit = &#x27;?&#x27;
+    try { $branch = (git -C $Repo rev-parse --abbrev-ref HEAD 2&gt;$null); $commit = (git -C $Repo rev-parse --short HEAD 2&gt;$null) } catch {}
+    $body = New-Object System.Text.StringBuilder
+    $index = New-Object System.Collections.Generic.List[string]
+    $skipped = New-Object System.Collections.Generic.List[string]
+    $maskedTotal = 0
+
+    foreach ($f in ($files | Sort-Object FullName)) {
+        $rel = Get-Rel $f.FullName
+        if ($f.Length -gt $maxBytes) { $skipped.Add(&quot;$rel (taille &gt; 1 Mo)&quot;); continue }
+        $src = Read-Source $f.FullName
+        if ($null -eq $src) { $skipped.Add(&quot;$rel (binaire)&quot;); continue }
+
+        $text = $src.Text -replace &quot;`r`n&quot;, &quot;`n&quot; -replace &quot;`r&quot;, &quot;`n&quot;
+        $finalNl = $text.EndsWith(&quot;`n&quot;)
+        if ($finalNl) { $text = $text.Substring(0, $text.Length - 1) }
+        if ($text.Length -eq 0 -and -not $finalNl) { $lines = [string[]]@() } else { $lines = $text.Split(&quot;`n&quot;) }
+
+        $isConfig = ($configExt -contains $f.Extension.ToLower()) -or ($f.Name -eq &#x27;Jenkinsfile&#x27;)
+        $masked = 0
+        $lines = Hide-Secrets $lines $isConfig ([ref]$masked)
+        $maskedTotal += $masked
+
+        $content = [string]::Join(&quot;`n&quot;, $lines)
+        if ($finalNl) { $content += &quot;`n&quot; }
+        $hash = ([BitConverter]::ToString($sha.ComputeHash($utf8NoBom.GetBytes($content)))).Replace(&#x27;-&#x27;, &#x27;&#x27;).ToLower()
+        $n = $lines.Length
+
+        $index.Add(&quot;#   $rel | lines=$n | encoding=$($src.Encoding) | masked=$masked&quot;)
+        [void]$body.Append(&quot;&lt;&lt;&lt;&lt;&lt;&lt; FILE: $rel | lines=$n | sha256=$hash | encoding=$($src.Encoding) | final_newline=$($finalNl.ToString().ToLower()) | masked=$masked &gt;&gt;&gt;&gt;&gt;&gt;`n&quot;)
+        [void]$body.Append($content)
+        if (-not $finalNl) { [void]$body.Append(&quot;`n&quot;) }
+        [void]$body.Append(&quot;&lt;&lt;&lt;&lt;&lt;&lt; END FILE &gt;&gt;&gt;&gt;&gt;&gt;`n&quot;)
+    }
+
+    $head = New-Object System.Text.StringBuilder
+    [void]$head.Append(&quot;# EXPORT CLAUDE | repo=$repoName | module=$label | branch=$branch | commit=$commit | date=$((Get-Date).ToString(&#x27;yyyy-MM-dd HH:mm&#x27;))`n&quot;)
+    [void]$head.Append(&quot;# FILES=$($index.Count) | MASKED_VALUES=$maskedTotal | SKIPPED=$($skipped.Count)`n&quot;)
+    foreach ($i in $index)   { [void]$head.Append(&quot;$i`n&quot;) }
+    foreach ($s in $skipped) { [void]$head.Append(&quot;# SKIPPED: $s`n&quot;) }
+    [void]$head.Append(&quot;`n&quot;)
+
+    $target = Join-Path $Out (&quot;$repoName&quot; + &#x27;__&#x27; + $label + &#x27;.txt&#x27;)
+    [System.IO.File]::WriteAllText($target, $head.ToString() + $body.ToString(), $utf8NoBom)
+    Write-Host (&quot;{0,-45} {1,4} fichiers  {2,3} valeurs masquees  {3,2} ignores&quot; -f (Split-Path $target -Leaf), $index.Count, $maskedTotal, $skipped.Count)
+}
+
+function Get-SourceFiles([string]$dir, [bool]$recurse) {
+    $all = if ($recurse) { Get-ChildItem -Path $dir -Recurse -File -Force } else { Get-ChildItem -Path $dir -File -Force }
+    return @($all | Where-Object {
+        ($_.FullName.Substring($Folder.Length) -notmatch $excludeDirs) -and
+        (($extensions -contains $_.Extension.ToLower()) -or ($namedFiles -contains $_.Name))
+    })
+}
+
+# modules = sous-dossiers de premier niveau qui contiennent un pom.xml
+$allModules = @(Get-ChildItem -Path $Folder -Directory | Where-Object { Test-Path (Join-Path $_.FullName &#x27;pom.xml&#x27;) } | ForEach-Object { $_.Name })
+$folderLabel = Split-Path $Folder -Leaf
+if ($Folder -ne $Repo) { $folderLabel = $Folder.Substring($Repo.Length + 1).Replace(&#x27;\&#x27;, &#x27;_&#x27;).Replace(&#x27;/&#x27;, &#x27;_&#x27;) }
+
+if ($OneFile -or $allModules.Count -eq 0) {
+    $label = &#x27;_tout&#x27;; if ($Folder -ne $Repo) { $label = $folderLabel }
+    Export-Files $label (Get-SourceFiles $Folder $true)
+} else {
+    if ($Modules.Count -eq 0) { $selected = $allModules } else {
+        $selected = $Modules
+        foreach ($m in $selected) { if ($allModules -notcontains $m) { throw &quot;Module introuvable : $m. Modules : $($allModules -join &#x27;, &#x27;)&quot; } }
+    }
+    $prefix = &#x27;&#x27;; if ($Folder -ne $Repo) { $prefix = $folderLabel + &#x27;_&#x27; }
+    Export-Files ($prefix + &#x27;_racine&#x27;) (Get-SourceFiles $Folder $false)
+    foreach ($m in $selected) { Export-Files ($prefix + $m) (Get-SourceFiles (Join-Path $Folder $m) $true) }
+}
+Write-Host &quot;`nExport termine : $Out&quot;
+Write-Host &quot;Avant de partager : ouvre chaque fichier, Ctrl+F MASKED, et verifie qu&#x27;aucun secret ne reste.&quot;
+</pre></div></details>
+<script>function cp(b){navigator.clipboard.writeText(b.parentNode.nextElementSibling.innerText);b.textContent='Copié ✓';setTimeout(()=>b.textContent='Copier',1500)}</script>
+</body></html>

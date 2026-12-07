@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Périmètre MCP Carrefour</title>
+<meta name="claude:search" content="Note de cadrage déduite des noms de huit dépôts GitLab : carte des dépôts, rôle probable de chacun, hypothèses sur les termes MCP, tenant, Proxi et Consors, stack Google Cloud probable, flux technique probable et questions à poser pour confirmer. Page sombre avec un schéma d'architecture et des tableaux. Aussi : onboarding, cartographie applicative, brief de prise de poste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brief de prise de poste, sobre, factuel, hypothèses assumées
+   IDEA: une carte d'état-major — les dépôts posés en couches, du socle au déploiement
+   PICTURE: schéma SVG des 8 dépôts en 3 couches (socle / applis / déploiement)
+   COLOUR+TYPE: nuit bleu Carrefour, accent rouge pour l'incertain ; Space Grotesk + Inter
+   LAYOUT: conclusion + schéma en tête, puis tableaux, hypothèses, questions */
+:root{color-scheme:dark;--bg:#0a1020;--panel:#111a30;--line:#24304d;--ink:#e7ecf6;--mute:#93a0bd;--blue:#2f6fe4;--blue2:#7fa7f5;--red:#ff4d5e;--ok:#4fd1a1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:26px;margin-top:.2em}h3{font-size:18px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.mute{color:var(--mute)}code{font:14px/1.4 ui-monospace,Menlo,monospace;background:#1a2440;padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+.pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;white-space:nowrap}.hi{background:#123a2e;color:var(--ok)}.md{background:#16294f;color:var(--blue2)}.lo{background:#3a1520;color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:center}
+.warn{border-left:3px solid var(--red);padding:8px 14px;background:#1a1224;border-radius:0 8px 8px 0;font-size:15px;margin-top:18px}
+.map{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+.map svg{width:100%;height:auto;display:block}
+.map text{font-family:Inter,sans-serif}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap hero">
+  <div>
+    <p class="mute" style="margin:0 0 8px">Carrefour France · groupe GitLab <code>MCP</code></p>
+    <h1>Une plateforme MCP multi-tenant sur GCP, avec deux tenants : Proxi et Consors</h1>
+    <p><code>mcp-core</code> serait la <b>plateforme partagée</b>. <b>Proxi</b> et <b>Consors</b> seraient deux <b>tenants</b>, c'est-à-dire deux clients isolés de cette plateforme, chacun avec son front, son back et son <b>dépôt de déploiement</b> (<code>*-cd</code>) sur <b>Google Cloud</b>.</p>
+    <p>Vu ton rôle (transformation agentique), <b>MCP</b> désigne très probablement le <i>Model Context Protocol</i> : la plateforme exposerait des données et des actions métier à des agents IA, tenant par tenant.</p>
+    <div class="warn">Tout est déduit des <b>noms des dépôts</b> et des mots <b>tenant</b> et <b>GCP</b> entendus en réunion. Rien n'est vérifié dans le code. À confirmer avec Jamal (questions en bas de page).</div>
+  </div>
+  <div class="map" aria-label="Schéma des dépôts">
+    <svg viewBox="0 0 640 430" role="img">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7fa7f5"/></marker>
+      </defs>
+      <text x="16" y="28" fill="#93a0bd" font-size="13">Applications</text>
+      <g font-size="14" fill="#e7ecf6">
+        <rect x="16" y="40" width="290" height="190" rx="12" fill="#0e1830" stroke="#2f6fe4"/>
+        <text x="32" y="64" font-weight="700" fill="#7fa7f5">Tenant Proxi</text>
+        <rect x="32" y="76" width="122" height="40" rx="8" fill="#16294f"/><text x="93" y="101" text-anchor="middle">proxi-frontend</text>
+        <rect x="168" y="76" width="122" height="40" rx="8" fill="#16294f"/><text x="229" y="101" text-anchor="middle">proxi-backend</text>
+        <rect x="100" y="164" width="122" height="44" rx="8" fill="#2f6fe4"/><text x="161" y="191" text-anchor="middle" font-weight="600">mcp-proxi</text>
+        <path d="M154 96H166" stroke="#7fa7f5" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M229 116V140H175V162" stroke="#7fa7f5" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+        <text x="32" y="150" fill="#93a0bd" font-size="12">préfixés mcp-</text>
+
+        <rect x="334" y="40" width="290" height="190" rx="12" fill="#0e1830" stroke="#2f6fe4"/>
+        <text x="350" y="64" font-weight="700" fill="#7fa7f5">Tenant Consors</text>
+        <rect x="350" y="76" width="122" height="40" rx="8" fill="#16294f"/><text x="411" y="101" text-anchor="middle">consors-frontend</text>
+        <rect x="486" y="76" width="122" height="40" rx="8" fill="#16294f"/><text x="547" y="101" text-anchor="middle">consors-backend</text>
+        <path d="M472 96H484" stroke="#7fa7f5" stroke-width="2" marker-end="url(#ar)"/>
+        <rect x="418" y="164" width="122" height="44" rx="8" fill="none" stroke="#ff4d5e" stroke-dasharray="5 4"/><text x="479" y="184" text-anchor="middle" fill="#ff4d5e" font-size="12">pas de mcp-consors</text><text x="479" y="200" text-anchor="middle" fill="#ff4d5e" font-size="12">(dans ta liste)</text>
+      </g>
+      <text x="16" y="262" fill="#93a0bd" font-size="13">Plateforme partagée multi-tenant</text>
+      <rect x="16" y="272" width="608" height="48" rx="10" fill="#1a2440" stroke="#24304d"/>
+      <text x="320" y="302" text-anchor="middle" fill="#e7ecf6" font-size="15" font-weight="700">mcp-core · plateforme MCP</text>
+      <text x="16" y="352" fill="#93a0bd" font-size="13">Déploiement par tenant sur GCP (groupe infra)</text>
+      <rect x="16" y="362" width="290" height="48" rx="10" fill="#0e1830" stroke="#4fd1a1"/><text x="161" y="392" text-anchor="middle" fill="#4fd1a1" font-size="15" font-weight="600">proxi-cd</text>
+      <rect x="334" y="362" width="290" height="48" rx="10" fill="#0e1830" stroke="#4fd1a1"/><text x="479" y="392" text-anchor="middle" fill="#4fd1a1" font-size="15" font-weight="600">consors-cd</text>
+    </svg>
+  </div>
+</div></section>
+
+<style>
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.g{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.g b{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;color:var(--blue2)}
+.g p{margin:.4em 0 0;font-size:15px}.g .an{color:var(--mute);font-style:italic}
+.grp{margin:26px 0 10px;font-size:15px;color:var(--mute)}
+.story{counter-reset:s;list-style:none;padding:0;margin:0}.story li{counter-increment:s;padding:12px 0 12px 44px;position:relative;border-bottom:1px solid var(--line)}
+.story li::before{content:counter(s);position:absolute;left:0;top:11px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px}
+</style>
+<section class="band" id="comprendre" style="padding-top:0"><div class="wrap">
+  <h2>Comprendre les concepts, simplement</h2>
+  <p>Une image pour tout retenir : <b>un centre commercial</b>. Le bâtiment, la sécurité et l'électricité sont communs (la <b>plateforme</b>). Chaque boutique est un <b>locataire</b>, en anglais un <b>tenant</b>. Proxi et Consors seraient deux boutiques du même centre.</p>
+  <div id="gloss"></div>
+  <h3 style="margin-top:30px">Une demande, du début à la fin</h3>
+  <p class="mute" style="margin-top:0">Exemple inventé, pour voir comment les pièces s'enchaînent.</p>
+  <ol class="story">
+    <li>Un franchisé Proxi tape dans l'appli : « Quels produits sont en rupture dans mon magasin ? ». Il est sur le <b>frontend</b> (l'écran).</li>
+    <li>L'écran envoie la question au <b>backend</b> (l'arrière-boutique), qui la transmet au <b>LLM</b> (le cerveau, ex. Gemini) avec la liste des <b>tools</b> disponibles.</li>
+    <li>Le LLM comprend qu'il lui faut des chiffres et répond : « appelle le tool <i>stocks_magasin</i> pour le magasin 123 ».</li>
+    <li>Le backend appelle ce tool via le protocole <b>MCP</b> sur le serveur <code>mcp-proxi</code>. La plateforme <code>mcp-core</code> vérifie au passage que la demande vient bien du <b>tenant</b> Proxi.</li>
+    <li>Le tool interroge les données (ex. <b>BigQuery</b>) et renvoie la liste des produits.</li>
+    <li>Le LLM rédige une réponse lisible, et le franchisé la voit à l'écran.</li>
+  </ol>
+</div></section>
+
+<style>.legend{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px;font-size:14px}</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Dépôt par dépôt : rôle probable</h2>
+  <div class="legend"><span class="pill hi">confiance haute</span><span class="pill md">moyenne</span><span class="pill lo">faible</span></div>
+  <table class="stack">
+    <thead><tr><th>Dépôt</th><th>Rôle probable</th><th>Ce que tu devrais y trouver</th><th>Confiance</th></tr></thead>
+    <tbody id="repos"></tbody>
+  </table>
+  <p class="mute" style="font-size:14px">Les noms exacts reçus : <code>mcp-proxi-frontend</code>, <code>mcp-proxi-backend</code>. Sur le schéma, le préfixe est retiré pour la lisibilité. <code>consoes-backend</code> est sans doute une coquille pour <code>consors-backend</code>.</p>
+</div></section>
+
+<style>.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.card ul{margin:.4em 0 0;padding-left:1.1em}.card li{margin:.3em 0}@media(max-width:860px){.cards{grid-template-columns:1fr}}</style>
+<style>.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:860px){.two{grid-template-columns:1fr}}</style>
+<section class="band" style="background:#0d1428"><div class="wrap">
+  <h2>Ce que « tenant » et « GCP » changent</h2>
+  <p>Un <b>tenant</b> est un client isolé d'une plateforme partagée. Le mot oriente la lecture : <code>mcp-core</code> n'est plus une simple librairie, c'est une <b>plateforme</b> que Proxi et Consors consomment.</p>
+  <div class="cards" id="tenants"></div>
+  <h3 style="margin-top:28px">Ce que tu devras piloter en tant que Tech Lead</h3>
+  <div class="two">
+    <div class="card"><h3>Isolation entre tenants</h3><ul><li>Authentification par tenant : un agent Proxi ne doit jamais voir les tools ni les données de Consors.</li><li>IAM et Workload Identity : un compte de service par tenant.</li><li>Secrets séparés dans Secret Manager.</li></ul></div>
+    <div class="card"><h3>Exploitation par tenant</h3><ul><li>Configuration par tenant : tools activés, modèle LLM, quotas.</li><li>Coûts LLM et logs ventilés par tenant (labels GCP).</li><li>Embarquer un nouveau tenant = un nouveau dépôt <code>*-cd</code> + sa configuration. C'est sans doute le pattern à industrialiser.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Stack GCP probable</h2>
+  <table class="stack">
+    <thead><tr><th>Besoin</th><th>Service GCP probable</th><th>Confiance</th></tr></thead>
+    <tbody id="gcp"></tbody>
+  </table>
+</div></section>
+
+<section class="band" style="background:#0d1428"><div class="wrap">
+  <h2>Les trois termes à décoder</h2>
+  <div class="cards" id="terms"></div>
+</div></section>
+
+<style>.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 18px}.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}.arrow{color:var(--blue2)}</style>
+<section class="band"><div class="wrap">
+  <h2>Flux technique probable (si MCP = Model Context Protocol)</h2>
+  <div class="flow">
+    <span class="step">Utilisateur métier</span><span class="arrow">→</span>
+    <span class="step">*-frontend (Angular/React)</span><span class="arrow">→</span>
+    <span class="step">*-backend : agent + appel LLM (Gemini / Claude)</span><span class="arrow">→</span>
+    <span class="step">mcp-proxi : serveur MCP (tools)</span><span class="arrow">→</span>
+    <span class="step">APIs & données Carrefour (BigQuery, référentiels)</span>
+  </div>
+  <table>
+    <thead><tr><th>Brique</th><th>Hypothèse technique</th></tr></thead>
+    <tbody>
+      <tr><td>mcp-core</td><td>SDK MCP (Java/Spring AI, Python ou TypeScript), authentification OAuth/IAP, logs, traces, gestion d'erreurs : tout ce qui est commun aux serveurs MCP.</td></tr>
+      <tr><td>*-backend</td><td>Orchestrateur : prompt système, appels d'outils vers le serveur MCP, garde-fous, réponses structurées.</td></tr>
+      <tr><td>*-cd</td><td>Manifestes Helm ou Kustomize et valeurs par environnement (dev / recette / prod) pour un tenant, synchronisés par ArgoCD ou par un job de déploiement GitLab CI. Cible : GCP (GKE ou Cloud Run).</td></tr>
+      <tr><td>Séparation app / cd</td><td>Le pipeline du dépôt applicatif construit l'image, puis met à jour son tag dans le dépôt <code>*-cd</code>. Le déploiement suit ce commit.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<style>.qs{counter-reset:q;list-style:none;padding:0;margin:0}.qs li{counter-increment:q;padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative}.qs li::before{content:counter(q);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;background:#16294f;color:var(--blue2);display:grid;place-items:center;font-size:14px;font-weight:600}
+.btn{font:600 15px Inter,sans-serif;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer}.btn:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}</style>
+<section class="band" style="background:#0d1428"><div class="wrap">
+  <h2>Questions pour confirmer, à poser à Jamal</h2>
+  <ol class="qs" id="qs"></ol>
+  <p style="margin-top:18px"><button class="btn" id="cp">Copier les questions</button> <span id="cpok" class="mute" aria-live="polite"></span></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>À demander en attendant l'accès au code</h2>
+  <table class="stack">
+    <thead><tr><th>Quoi</th><th>Pourquoi</th></tr></thead>
+    <tbody>
+      <tr><td>Schéma d'architecture / page Confluence</td><td>Valide la carte ci-dessus en 10 minutes.</td></tr>
+      <tr><td>Le dossier <code>openspec/specs/</code> des dépôts</td><td>Les specs décrivent le comportement attendu : c'est le meilleur résumé fonctionnel disponible.</td></tr>
+      <tr><td>Backlog Jira / board du sprint</td><td>Montre où en est chaque produit et ce qu'on attend de toi.</td></tr>
+      <tr><td>Une démo de mcp-proxi</td><td>Voir quels outils (tools) sont exposés à l'agent te donne le périmètre fonctionnel réel.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C={hi:'haute',md:'moyenne',lo:'faible'};
+const repos=[
+ ['mcp-core','Plateforme MCP multi-tenant partagée : passerelle, registre des tools, routage par tenant','Résolution du tenant (header, token, URL), auth, configuration par tenant, logs/traces, SDK pour écrire des tools','md'],
+ ['mcp-proxi','Serveur MCP du domaine Proxi : expose des tools à un agent','Définition des tools (requêtes, actions), schémas JSON, connecteurs vers les APIs ou données','md'],
+ ['mcp-proxi-backend','API de l\'application Proxi, probablement l\'orchestrateur agent/LLM','Spring Boot ou Python, client MCP, prompts, endpoints REST/SSE','md'],
+ ['mcp-proxi-frontend','Interface Proxi : assistant conversationnel ou écrans métier','Angular ou React, chat, restitution des résultats','md'],
+ ['consors-backend','API de l\'application Consors','Logique métier, persistance, peut-être aussi un client MCP','md'],
+ ['consors-frontend','Interface Consors','Écrans métier','md'],
+ ['proxi-cd','Déploiement du tenant Proxi sur GCP (groupe infra)','Helm/Kustomize, valeurs par environnement, projet GCP ou namespace GKE du tenant, références vers Secret Manager','hi'],
+ ['consors-cd','Déploiement du tenant Consors sur GCP (groupe infra)','Idem, pour Consors','hi']];
+const tenants=[
+ ['Tenant = client de la plateforme MCP','La lecture la plus probable',['mcp-core sert plusieurs consommateurs ; Proxi et Consors en sont deux.','Chaque tenant a ses tools, sa config, ses données et son déploiement.','Ça explique pourquoi seul mcp-core n\'a pas de dépôt *-cd dans ta liste : il est peut-être déployé ailleurs, ou inclus dans chaque déploiement de tenant.'],'md'],
+ ['Tenant = espace d\'équipe sur GCP','Compatible avec la lecture 1',['Les plateformes cloud d\'entreprise donnent souvent à chaque équipe un « tenant » : projet GCP, namespace GKE, droits IAM.','Les dépôts *-cd du groupe infra seraient alors la configuration de ces espaces.'],'md'],
+ ['Tenant = enseigne ou périmètre de données','Moins probable',['Isolation des données par enseigne ou BU (proximité, hyper, etc.).','Possible si Proxi = l\'enseigne de proximité.','À vérifier : est-ce le même mot qu\'en réunion ?'],'lo']];
+document.getElementById('tenants').innerHTML=tenants.map(t=>`<div class="card"><h3>${esc(t[0])} <span class="pill ${t[3]}" style="vertical-align:middle">${C[t[3]]}</span></h3><p class="mute" style="margin:0">${esc(t[1])}</p><ul>${t[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+const gcp=[
+ ['Exécution des services','GKE (Kubernetes) ; Cloud Run possible pour des serveurs MCP légers','md'],
+ ['LLM','Vertex AI : Gemini en natif, Claude disponible aussi via Vertex AI','md'],
+ ['Données métier','BigQuery (ventes, assortiment, prix), API internes','md'],
+ ['Images Docker','Artifact Registry','hi'],
+ ['Secrets et identités','Secret Manager, Workload Identity, un compte de service par tenant','md'],
+ ['Exposition et sécurité','Load Balancer + IAP, ou Apigee devant les API','lo'],
+ ['Observabilité','Cloud Logging, Cloud Trace, Cloud Monitoring, labels par tenant','md']];
+document.getElementById('gcp').innerHTML=gcp.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="pill ${r[2]}">${C[r[2]]}</span></td></tr>`).join('');
+document.getElementById('repos').innerHTML=repos.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><span class="pill ${r[3]}">${C[r[3]]}</span></td></tr>`).join('');
+
+const terms=[
+ ['MCP','Model Context Protocol (le plus probable)',['Cohérent avec ta mission « transformation agentique ».','mcp-core ressemble à un socle pour serveurs MCP.','Autre possibilité : un sigle interne Carrefour qui nomme le programme.'],'md'],
+ ['Proxi','Deux lectures possibles',['Métier : Proxi est l\'enseigne Carrefour de proximité, en concession d\'enseigne pour des commerçants indépendants (environ 1 500 magasins approvisionnés). Le produit servirait alors ce réseau : assortiment, commandes, prix, performance magasin.','Technique : « proxi » pour proxy. mcp-proxi serait une passerelle MCP qui regroupe plusieurs serveurs (routage, auth, quotas), avec une console d\'administration en front.','Indice décisif : demande si Proxi est un domaine métier ou un composant technique.'],'lo'],
+ ['Consors','Inconnu : priorité n°1 à clarifier',['Pas de sens public évident chez Carrefour.','Piste « consortium » : centrale ou alliance d\'achats (logique pour la DF Marchandise).','Piste « concurrents » : veille et comparaison de prix.','Ce n\'est qu\'un nom de code interne possible, ne t\'y engage pas en réunion.'],'lo']];
+document.getElementById('terms').innerHTML=terms.map(t=>`<div class="card"><h3>${esc(t[0])} <span class="pill ${t[3]}" style="vertical-align:middle">${C[t[3]]}</span></h3><p class="mute" style="margin:0">${esc(t[1])}</p><ul>${t[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+
+const gloss=[
+ ['L\'IA et les agents',[
+  ['LLM','Le « cerveau » : un modèle d\'IA (Gemini, Claude, GPT) qui comprend une question et rédige une réponse. Seul, il ne sait rien de tes données.','Un expert très cultivé, mais enfermé dans une pièce sans téléphone.'],
+  ['Agent','Un programme qui donne au LLM une mission et des outils, puis le laisse décider quoi utiliser et dans quel ordre.','L\'expert à qui on donne enfin un téléphone et un annuaire.'],
+  ['Tool (outil)','Une action précise que l\'agent peut déclencher : lire des ventes, chercher un produit, créer une alerte. Chaque tool a un nom, une description et des paramètres.','Un bouton sur lequel l\'agent peut appuyer.'],
+  ['MCP','Model Context Protocol : une norme commune pour brancher des tools sur n\'importe quelle IA. On écrit le tool une fois, tous les agents peuvent l\'utiliser.','La prise USB-C de l\'IA : un seul format de prise pour tous les appareils.'],
+  ['Serveur MCP','Le programme qui héberge des tools et les expose selon la norme MCP. Ici, probablement mcp-proxi.','Le tableau de boutons d\'un métier donné.']]],
+ ['La plateforme et les tenants',[
+  ['Plateforme','Un socle commun que plusieurs équipes réutilisent au lieu de tout refaire : sécurité, journaux, règles communes. Ici, probablement mcp-core.','Le bâtiment du centre commercial.'],
+  ['Tenant','Un « client » de la plateforme, isolé des autres : ses propres données, ses réglages, ses droits.','Une boutique locataire dans le centre.'],
+  ['Multi-tenant','Une seule plateforme sert plusieurs tenants en même temps, sans qu\'ils se voient entre eux.','Plusieurs boutiques sous un même toit, chacune avec sa clé.'],
+  ['Isolation','La garantie qu\'un tenant n\'accède jamais aux données d\'un autre. C\'est le point de sécurité n°1.','Les murs et les serrures entre boutiques.']]],
+ ['Le code et sa mise en ligne',[
+  ['Dépôt (repo)','Un dossier de code sur GitLab qui garde l\'historique de chaque modification.','Un classeur où chaque page modifiée est datée et signée.'],
+  ['Frontend / backend','Le frontend, c\'est l\'écran que l\'utilisateur voit. Le backend, c\'est le programme invisible qui fait le travail et parle aux données.','La salle du restaurant et la cuisine.'],
+  ['Image (conteneur)','Le programme emballé avec tout ce qu\'il lui faut pour tourner n\'importe où.','Un plat sous vide, prêt à réchauffer.'],
+  ['Environnements','Plusieurs copies du système : dev pour développer, recette pour tester, prod pour les vrais utilisateurs.','Cuisine d\'essai, dégustation, puis service en salle.'],
+  ['CD (déploiement continu)','Chaque nouvelle version validée part automatiquement sur les serveurs, sans manipulation à la main.','Le plat validé part en salle tout seul.'],
+  ['Dépôt *-cd (GitOps)','Un dépôt qui décrit ce qui doit tourner : quelle version, combien de copies, quels réglages. Un robot (ex. ArgoCD) aligne la réalité sur ce fichier.','La fiche de mise en place : le robot dresse la table exactement comme écrit.'],
+  ['Helm / Kustomize','Des modèles de fichiers de déploiement qu\'on remplit avec des valeurs différentes par environnement ou par tenant.','Un formulaire type, rempli différemment pour chaque boutique.']]],
+ ['Google Cloud (GCP)',[
+  ['GCP','Google Cloud Platform : les serveurs et services que Carrefour loue chez Google au lieu d\'avoir ses propres machines.','L\'immeuble et les équipements loués.'],
+  ['Projet GCP','Un espace séparé dans GCP, avec ses ressources, ses droits et sa facture. Souvent un par tenant ou par environnement.','Un local avec son propre compteur électrique.'],
+  ['GKE (Kubernetes)','Le chef d\'orchestre qui lance les conteneurs, les surveille, les redémarre s\'ils tombent et en ajoute s\'il y a du monde.','Un gérant qui ouvre des caisses quand la file s\'allonge.'],
+  ['Cloud Run','Une façon plus simple de faire tourner un conteneur : Google gère tout, tu ne fournis que l\'image.','Une cuisine louée clé en main.'],
+  ['Vertex AI','Le service Google qui donne accès aux modèles d\'IA (Gemini, et aussi Claude).','Le guichet où l\'on « loue » le cerveau.'],
+  ['BigQuery','L\'entrepôt de données géant de Google : ventes, stocks, prix, interrogés en SQL.','Les archives et la réserve du centre, avec un moteur de recherche.'],
+  ['Secret Manager','Le coffre-fort des mots de passe et clés d\'accès. Ils n\'apparaissent jamais dans le code.','Le coffre au bureau du gérant.'],
+  ['IAM / compte de service','Les droits d\'accès : qui (une personne ou un programme) a le droit de faire quoi. Un compte de service est un « badge » donné à un programme.','Les badges qui ouvrent certaines portes seulement.']]]];
+document.getElementById('gloss').innerHTML=gloss.map(([t,items])=>`<p class="grp">${esc(t)}</p><div class="gl">${items.map(i=>`<div class="g"><b>${esc(i[0])}</b><p>${esc(i[1])}</p><p class="an">${esc(i[2])}</p></div>`).join('')}</div>`).join('');
+const qs=['MCP, c\'est bien le Model Context Protocol, ou un sigle interne ?','Un « tenant », c\'est quoi chez nous : un client de la plateforme MCP, un espace GCP d\'équipe, ou une enseigne ?','Proxi et Consors sont-ils les deux premiers tenants ? D\'autres sont-ils prévus ?','Proxi = l\'enseigne de proximité, ou une passerelle (proxy) MCP ? Et que signifie Consors ?','mcp-proxi est-il le serveur MCP appelé par mcp-proxi-backend ? Quels tools expose-t-il ?','Comment l\'isolation entre tenants est-elle assurée : un projet GCP par tenant, des namespaces GKE, de l\'IAM ?','Quel LLM (Gemini ou Claude via Vertex AI) et quel framework (Spring AI, ADK, LangChain4j) ?','Le déploiement : ArgoCD ou GitLab CI, sur GKE ou Cloud Run ? Quels environnements ?','OpenSpec est-il déjà en place dans ces dépôts ?','Quelle est la priorité du sprint et qu\'attendez-vous de moi en premier ?'];
+document.getElementById('qs').innerHTML=qs.map(q=>`<li>${esc(q)}</li>`).join('');
+document.getElementById('cp').addEventListener('click',async()=>{const o=document.getElementById('cpok');try{await navigator.clipboard.writeText(qs.map((q,i)=>`${i+1}. ${q}`).join('\n'));o.textContent='Copié.'}catch(e){o.textContent='Copie impossible ici : sélectionne le texte.'}});
+}
+</script>
+</body>
+</html>
