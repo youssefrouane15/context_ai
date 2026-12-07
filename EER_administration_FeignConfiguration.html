@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>microservice-administration — FeignConfiguration (Spring Boot 4)</title>
+<style>
+body{margin:0;background:#0E1512;color:#E6EEE9;font:15px/1.55 system-ui,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#07402F,#0B6B4F);padding:18px;border-bottom:3px solid #B8892C}
+h1{margin:0;font-size:1.1rem} header p{margin:6px 0 0;color:#CFE3DA;font-size:.88rem}
+main{max-width:900px;margin:0 auto;padding:14px}
+.c{background:#15201B;border:1px solid #24362E;border-radius:10px;padding:14px;margin:12px 0}
+.tag{display:inline-block;background:#B8892C;color:#1B1405;font-weight:700;font-size:.75rem;padding:2px 8px;border-radius:5px}
+code{background:#0A100D;border:1px solid #24362E;border-radius:4px;padding:1px 5px;color:#BFE6D4;font-size:.88em}
+pre{margin:8px 0 0;background:#0A100D;color:#DCE8E2;border:1px solid #24362E;border-radius:8px;padding:12px;overflow:auto;font:13px/1.5 Consolas,ui-monospace,monospace}
+button{background:#0B6B4F;color:#fff;border:0;border-radius:7px;padding:9px 14px;font-weight:600;cursor:pointer;margin-top:8px}
+button.ok{background:#B8892C;color:#1B1405}
+ul{margin:6px 0;padding-left:20px}
+</style></head><body>
+<header><h1>FeignConfiguration — migration Spring Boot 4 / OpenFeign 5</h1>
+<p>microservice-administration · module administration-application-service</p></header>
+<main>
+<div class="c"><b>Avant de coller</b>
+<ul><li>Pom racine, <code>Ctrl+F</code> <code>spring.cloud.version</code> : la valeur doit être en <b>2025.1.x</b> (comme <code>orchestrator-bff-mobile</code> : <code>2025.1.4</code>). Sinon, corrige-la d'abord.</li></ul></div>
+<div class="c"><span class="tag">FICHIER COMPLET</span>
+<p><code>C:\dev\microservice-administration\administration-domain\administration-application-service\src\main\java\com\bmci\q360\system\administration\domain\config\FeignConfiguration.java</code></p>
+<p>Ouvre le fichier, <code>Ctrl+A</code>, puis colle.</p>
+<button id="b" type="button">Copier la classe</button>
+<pre id="j">package com.bmci.q360.system.administration.domain.config;
+
+import feign.Client;
+import feign.codec.Decoder;
+import feign.httpclient.ApacheHttpClient;
+import feign.optionals.OptionalDecoder;
+import org.apache.http.conn.ssl.NoopHostnameVerifier;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.cloud.openfeign.support.FeignHttpMessageConverters;
+import org.springframework.cloud.openfeign.support.ResponseEntityDecoder;
+import org.springframework.cloud.openfeign.support.SpringDecoder;
+import org.springframework.context.annotation.Bean;
+import org.springframework.stereotype.Component;
+
+@Component
+public class FeignConfiguration {
+
+    @Bean
+    public Client feignClient(){
+        CloseableHttpClient httpClient = HttpClients.custom()
+                .setSSLContext(UnsafeSSLContext.createUnsafeSslContext())
+                .setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)
+                .build();
+        return new ApacheHttpClient(httpClient);
+    }
+
+    @Bean
+    public Decoder feignDecoder(ObjectProvider&lt;FeignHttpMessageConverters&gt; messageConverters) {
+        return new OptionalDecoder(
+                new ResponseEntityDecoder(
+                        new SpringDecoder(messageConverters)
+                )
+        );
+    }
+}
+</pre></div>
+<div class="c"><b>Ce qui change</b>
+<ul>
+<li>Supprimés : l'import <code>com.fasterxml.jackson.databind.ObjectMapper</code> (inutilisé, Jackson 2), l'import <code>ObjectFactory</code> et la méthode <code>httpMessageConverters()</code>.</li>
+<li><code>feignDecoder</code> reçoit <code>ObjectProvider&lt;FeignHttpMessageConverters&gt;</code>, le bean fourni par OpenFeign 5. <code>HttpMessageConverters</code> n'existe plus en Spring Boot 4.</li>
+<li><code>feignClient()</code> est inchangé.</li>
+</ul></div>
+<div class="c"><b>Ensuite</b><ul><li>Load Maven Changes, puis <code>install</code>.</li><li>Si une autre classe bloque sur <code>com.fasterxml.jackson.databind</code>, envoie la capture.</li></ul></div>
+</main>
+<script>
+(function(){var b=document.getElementById('b'),t=document.getElementById('j');
+function f(){b.textContent='Copié';b.classList.add('ok');setTimeout(function(){b.textContent='Copier la classe';b.classList.remove('ok');},1800);}
+function s(){var r=document.createRange();r.selectNodeContents(t);var g=window.getSelection();g.removeAllRanges();g.addRange(r);try{document.execCommand('copy');f();}catch(e){}}
+b.addEventListener('click',function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.textContent).then(f,s);}else{s();}});})();
+</script></body></html>
