@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EER administration - FeignConfiguration HttpClient 5</title>
+<style>body{background:#0d1210;color:#e6efe9;font:15px/1.55 Segoe UI,Arial,sans-serif;padding:18px;max-width:900px;margin:auto}
+h1{color:#fff;background:linear-gradient(90deg,#0B6B4F,#07402F);padding:14px 16px;border-radius:10px;font-size:19px;border-left:5px solid #B8892C}
+h2{color:#B8892C;font-size:17px;margin-top:24px}.b{background:#121a17;border:1px solid #1f3a30;border-radius:8px;margin:10px 0}
+.h{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#07402F;border-radius:8px 8px 0 0;font-size:13px}
+button{background:#B8892C;color:#111;border:0;border-radius:5px;padding:4px 10px;font-weight:600;cursor:pointer}
+pre{margin:0;padding:10px;overflow:auto;font:13px Consolas,monospace}code{background:#1b2a24;padding:1px 5px;border-radius:4px;color:#f1d79a}
+.n{background:#1a1609;border-left:4px solid #B8892C;padding:8px 12px;border-radius:6px}</style></head><body>
+<h1>administration : FeignConfiguration en HttpClient 5 (feign-hc5)</h1>
+<p class="n"><b>Cause :</b> tu es passé à <code>feign-hc5</code> + <code>httpclient5</code> (bon choix : c'est le client supporté par Spring Cloud OpenFeign 5). Mais le code construit encore un client <b>HttpClient 4</b> (<code>org.apache.http.*</code>). <code>ApacheHttp5Client</code> attend un <code>org.apache.hc.client5...HttpClient</code> : d'où « Required HttpClient / Provided CloseableHttpClient ».</p>
+<h2>1. Pom parent : rien à changer</h2>
+<p>Garde <code>spring-cloud-starter-openfeign</code>, <code>httpclient5</code> et <code>feign-hc5</code> comme sur ta capture. N'ajoute <b>pas</b> <code>feign-httpclient</code>.</p>
+<h2>2. Remplacer la classe complète</h2>
+<p><code>administration-domain\administration-application-service\src\main\java\com\bmci\q360\system\administration\domain\config\FeignConfiguration.java</code> → <code>Ctrl+A</code>, coller :</p>
+<div class="b"><div class="h"><span>FeignConfiguration.java</span><button onclick="cp(this)">Copier</button></div><pre>package com.bmci.q360.system.administration.domain.config;
+
+import feign.Client;
+import feign.codec.Decoder;
+import feign.hc5.ApacheHttp5Client;
+import feign.optionals.OptionalDecoder;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy;
+import org.apache.hc.client5.http.ssl.HostnameVerificationPolicy;
+import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.cloud.openfeign.support.FeignHttpMessageConverters;
+import org.springframework.cloud.openfeign.support.ResponseEntityDecoder;
+import org.springframework.cloud.openfeign.support.SpringDecoder;
+import org.springframework.context.annotation.Bean;
+import org.springframework.stereotype.Component;
+
+@Component
+public class FeignConfiguration {
+
+    @Bean
+    public Client feignClient() {
+        // Meme comportement qu&#x27;avant : SSL &quot;unsafe&quot; + pas de verification du nom d&#x27;hote
+        CloseableHttpClient httpClient = HttpClients.custom()
+                .setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create()
+                        .setTlsSocketStrategy(new DefaultClientTlsStrategy(
+                                UnsafeSSLContext.createUnsafeSslContext(),
+                                HostnameVerificationPolicy.CLIENT,
+                                NoopHostnameVerifier.INSTANCE))
+                        .build())
+                .build();
+        return new ApacheHttp5Client(httpClient);
+    }
+
+    @Bean
+    public Decoder feignDecoder(ObjectProvider&lt;FeignHttpMessageConverters&gt; messageConverters) {
+        return new OptionalDecoder(
+                new ResponseEntityDecoder(
+                        new SpringDecoder(messageConverters)
+                )
+        );
+    }
+}
+</pre></div>
+<p><b>Ce qui change :</b> seuls les imports <code>org.apache.http.*</code> → <code>org.apache.hc.client5.*</code> et la construction du client. Le comportement reste le même (SSLContext <code>UnsafeSSLContext</code> + <code>NoopHostnameVerifier</code>). <code>feignDecoder</code> ne change pas. L'import inutilisé <code>BeansException</code> est retiré.</p>
+<h2>3. Erreurs « Cannot resolve plugin org.apache.maven.plugins… »</h2>
+<p>Ce sont des erreurs de synchro IntelliJ (plugins Maven non téléchargés), sans lien avec Feign. Lance le build en ligne de commande :</p>
+<div class="b"><div class="h"><span>Terminal, racine de microservice-administration</span><button onclick="cp(this)">Copier</button></div><pre>mvn -U clean install -DskipTests</pre></div>
+<p>Si le build passe, dans IntelliJ : panneau Maven → bouton « Reload All Maven Projects ». Si le build échoue sur un plugin, envoie la capture.</p>
+<script>function cp(b){navigator.clipboard.writeText(b.parentNode.nextElementSibling.innerText);b.textContent='Copié ✓';setTimeout(()=>b.textContent='Copier',1500)}</script>
+</body></html>
