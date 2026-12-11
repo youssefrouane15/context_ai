@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Onboarding technique · Proxi et Consors">
+<title>Comment c’est construit · Carrefour MCP (Proxi / Consors)</title>
+<script>try{var t=localStorage.getItem('mcp-onboarding-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Onboarding Carrefour MCP · feuille commune (inlinée dans chaque page par build.mjs) */
+:root, [data-theme="dark"] {
+  --bg: #0E1A2B;          /* bleu nuit de rayon, pas du noir */
+  --surface: #13233A;
+  --surface-2: #182C47;
+  --line: #24385A;
+  --text: #E7ECF3;
+  --muted: #9DABC0;
+  --tag: #FFD84D;         /* étiquette prix / promo */
+  --tag-ink: #1A1400;
+  --link: #8DBBFF;
+  --c: #46C486; --c-bg: rgba(70,196,134,.14);
+  --h: #E3A73E; --h-bg: rgba(227,167,62,.15);
+  --q: #B3A6F2; --q-bg: rgba(179,166,242,.15);
+  --ok: #46C486; --warn: #E3A73E; --bad: #F2706A;
+  --chart-a: #5B9BF0;     /* validé : dataviz validate_palette, mode sombre, surface #13233A */
+  --chart-b: #C8902A;
+  --code-bg: #0A1422;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #F4F6F9;
+  --surface: #FFFFFF;
+  --surface-2: #EDF1F6;
+  --line: #D6DEE9;
+  --text: #14233A;
+  --muted: #56677F;
+  --tag: #FFD84D;
+  --tag-ink: #1A1400;
+  --link: #1F5FBF;
+  --c: #13844F; --c-bg: rgba(19,132,79,.10);
+  --h: #9A6200; --h-bg: rgba(183,121,31,.13);
+  --q: #5B46C2; --q-bg: rgba(91,70,194,.10);
+  --ok: #13844F; --warn: #A86A00; --bad: #C2372F;
+  --chart-a: #2F6FD0;     /* validé : mode clair, surface #FFFFFF */
+  --chart-b: #B7791F;
+  --code-bg: #EEF2F7;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.25rem; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 1rem/1.6 "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+a { color: var(--link); text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--tag); outline-offset: 2px; border-radius: 3px; }
+code, kbd, pre { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .86em; }
+code { background: var(--code-bg); padding: .08em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+
+/* ---------- Structure ---------- */
+.shell { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: 100vh; }
+.toc {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  border-right: 1px solid var(--line); padding: 1.5rem 1.1rem 2rem; background: var(--bg);
+}
+.toc .brand { font: 800 1.15rem/1.15 "Bricolage Grotesque", sans-serif; letter-spacing: -.01em; margin: 0 0 .2rem; }
+.toc .brand-sub { color: var(--muted); font-size: .85rem; margin: 0 0 1.2rem; }
+.toc nav ol { list-style: none; margin: 0; padding: 0; }
+.toc nav a {
+  display: block; padding: .32rem .6rem; border-radius: 6px; color: var(--muted);
+  text-decoration: none; font-size: .92rem; line-height: 1.35; border-left: 3px solid transparent;
+}
+.toc nav a:hover { color: var(--text); background: var(--surface); }
+.toc nav a.active { color: var(--text); border-left-color: var(--tag); background: var(--surface); }
+.toc .tools { display: flex; gap: .5rem; margin: 1.4rem 0 0; flex-wrap: wrap; }
+.btn {
+  font: 600 .85rem/1 "Atkinson Hyperlegible", sans-serif; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: .5rem .7rem; cursor: pointer;
+}
+.btn:hover { border-color: var(--muted); }
+.other-doc { display: block; margin-top: 1rem; font-size: .9rem; }
+.menu-btn { display: none; }
+
+main { padding: 2.5rem clamp(1rem, 4vw, 3.5rem) 5rem; max-width: 72rem; min-width: 0; }
+section.doc, figure.fig, .fig-box, .two > * { min-width: 0; }
+section.doc { padding: 2.2rem 0 1.4rem; border-top: 1px solid var(--line); }
+section.doc:first-of-type { border-top: 0; padding-top: 0; }
+.prose { max-width: 46rem; }
+.prose p, .prose li { max-width: 72ch; }
+
+h1, h2, h3, h4 { font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; letter-spacing: -.015em; line-height: 1.15; }
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); font-weight: 800; margin: .2rem 0 .8rem; max-width: 20ch; }
+h2 { font-size: clamp(1.55rem, 2.6vw, 2rem); font-weight: 700; margin: 0 0 .9rem; }
+h3 { font-size: 1.22rem; font-weight: 700; margin: 1.8rem 0 .6rem; }
+h4 { font-size: 1.02rem; font-weight: 700; margin: 1.2rem 0 .4rem; }
+.lede { font-size: 1.15rem; color: var(--text); max-width: 62ch; }
+.muted { color: var(--muted); }
+.small { font-size: .86rem; }
+
+/* ---------- Badges de certitude ---------- */
+.b { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6rem; padding: .05rem .38rem;
+  border-radius: 999px; font: 700 .72rem/1.4 "Atkinson Hyperlegible", sans-serif; vertical-align: .12em; border: 1px solid; white-space: nowrap; }
+.b-c { color: var(--c); background: var(--c-bg); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+.b-h { color: var(--h); background: var(--h-bg); border-color: color-mix(in srgb, var(--h) 45%, transparent); }
+.b-q { color: var(--q); background: var(--q-bg); border-color: color-mix(in srgb, var(--q) 45%, transparent); }
+.src { display: block; color: var(--muted); font-size: .78rem; margin-top: .15rem; line-height: 1.45; overflow-wrap: anywhere; }
+.src code { font-size: .95em; background: none; padding: 0; }
+.legend-badges { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .88rem; color: var(--muted); margin: .4rem 0 0; padding: 0; list-style: none; }
+
+/* ---------- Figures (diagrammes) ---------- */
+figure.fig { margin: 1.2rem 0 1.6rem; }
+.fig-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; overflow-x: auto; }
+.fig-box .mermaid { display: flex; justify-content: center; min-width: 32rem; }
+.fig-box .mermaid svg { max-width: 100%; height: auto; }
+figure.fig figcaption { color: var(--muted); font-size: .9rem; margin-top: .55rem; max-width: 72ch; }
+figure.fig figcaption strong { color: var(--text); font-weight: 700; }
+.mermaid:not([data-done]) { color: transparent; min-height: 6rem; }
+
+/* ---------- En clair / analogies ---------- */
+.clair {
+  position: relative; margin: 1.2rem 0; padding: .95rem 1.1rem .95rem 1.1rem; max-width: 46rem;
+  background: var(--surface-2); border-radius: 0 10px 10px 0; border-left: 4px solid var(--tag);
+}
+.clair > .clair-t {
+  display: inline-block; background: var(--tag); color: var(--tag-ink); font: 800 .8rem/1 "Bricolage Grotesque", sans-serif;
+  padding: .3rem .5rem; border-radius: 4px; margin-bottom: .45rem; transform: rotate(-1.5deg);
+}
+.clair p { margin: .3rem 0; }
+
+/* Termes expliqués au survol / focus */
+.tip { border-bottom: 1px dotted var(--muted); cursor: help; position: relative; text-decoration: none; }
+.tip:hover::after, .tip:focus::after {
+  content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: min(22rem, 80vw);
+  background: var(--text); color: var(--bg); font: 400 .84rem/1.4 "Atkinson Hyperlegible", sans-serif; padding: .5rem .65rem; border-radius: 6px;
+  white-space: normal; pointer-events: none;
+}
+
+/* ---------- Tableaux ---------- */
+.table-wrap { overflow-x: auto; margin: 1rem 0 1.4rem; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bottom: 1px solid var(--line); }
+th { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; background: var(--surface); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td .src { margin-top: .25rem; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* ---------- Détails repliables ---------- */
+details.more { margin: .8rem 0 1.2rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); max-width: 60rem; }
+details.more > summary { cursor: pointer; padding: .7rem 1rem; font-weight: 700; list-style: none; display: flex; gap: .6rem; align-items: baseline; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "+"; font: 800 1rem/1 "Bricolage Grotesque", sans-serif; color: var(--tag); width: 1rem; }
+details.more[open] > summary::before { content: "–"; }
+details.more > .inner { padding: 0 1rem 1rem; }
+
+/* ---------- Feux de santé ---------- */
+.light { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; font-weight: 700; font-size: .85rem; }
+.light::before { content: ""; width: .72rem; height: .72rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 2px var(--surface); }
+.l-ok { color: var(--ok); } .l-warn { color: var(--warn); } .l-bad { color: var(--bad); }
+
+/* ---------- Glossaire ---------- */
+.gl-search { display: flex; gap: .6rem; align-items: center; margin: .6rem 0 1rem; max-width: 34rem; }
+.gl-search input {
+  flex: 1; font: 400 1rem/1.3 "Atkinson Hyperlegible", sans-serif; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: .65rem .8rem;
+}
+.gl-search input:focus { border-color: var(--tag); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tag) 35%, transparent); }
+.gl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0; margin: 0; border-top: 1px solid var(--line); }
+.gl-item { padding: .8rem .9rem .9rem 0; border-bottom: 1px solid var(--line); margin-right: 1.2rem; }
+.gl-item dt { font: 700 1.02rem/1.25 "Bricolage Grotesque", sans-serif; }
+.gl-item dd { margin: .25rem 0 0; font-size: .93rem; }
+.gl-item dd.ana { color: var(--muted); font-style: italic; }
+.gl-empty { color: var(--muted); display: none; }
+
+/* ---------- Divers ---------- */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.4rem; }
+.facts { list-style: none; padding: 0; margin: 1rem 0; max-width: 50rem; }
+.facts li { padding: .55rem 0 .55rem 0; border-bottom: 1px dashed var(--line); }
+.qlist { list-style: none; padding: 0; margin: 1rem 0; max-width: 56rem; counter-reset: q; }
+.qlist li { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .6rem; align-items: start; padding: .65rem 0; border-bottom: 1px solid var(--line); counter-increment: q; }
+.qlist li::before { content: counter(q); font: 800 1.05rem/1.4 "Bricolage Grotesque", sans-serif; color: var(--muted); }
+.qlist .who { display: block; color: var(--muted); font-size: .82rem; }
+.copy-ok { color: var(--ok) !important; border-color: var(--ok) !important; }
+.risk-grid { display: grid; grid-template-columns: 6.5rem repeat(3, minmax(0, 1fr)); gap: 4px; margin: 1rem 0; min-width: 40rem; }
+.risk-grid .ax { font-size: .8rem; color: var(--muted); display: flex; align-items: center; justify-content: center; text-align: center; padding: .3rem; }
+.risk-grid .cell { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: .45rem; min-height: 5.2rem; font-size: .82rem; }
+.risk-grid .cell span { display: block; margin-bottom: .3rem; padding-left: .45rem; border-left: 3px solid var(--muted); line-height: 1.3; }
+.risk-grid .z3 { background: color-mix(in srgb, var(--bad) 16%, var(--surface)); }
+.risk-grid .z2 { background: color-mix(in srgb, var(--warn) 13%, var(--surface)); }
+.timeline { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem; }
+.timeline > li { border-top: 4px solid var(--tag); padding-top: .7rem; }
+.timeline h4 { margin: 0 0 .4rem; }
+.timeline ul { padding-left: 1.1rem; margin: 0; }
+.timeline ul li { margin: .25rem 0; font-size: .93rem; }
+.kpi-row { display: flex; flex-wrap: wrap; gap: 1.6rem 2.6rem; margin: 1.2rem 0; }
+.kpi .v { font: 800 2.2rem/1 "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--muted); font-size: .88rem; max-width: 14rem; }
+
+/* Étiquette de prix (élément signature) */
+.ptag {
+  display: inline-grid; grid-template-columns: auto auto; align-items: end; gap: 0 .35rem;
+  background: var(--tag); color: var(--tag-ink); border-radius: 4px 4px 4px 14px; padding: .35rem .7rem .3rem;
+  font-family: "Bricolage Grotesque", sans-serif; box-shadow: 0 2px 0 rgba(0,0,0,.25);
+}
+.ptag .p { font-weight: 800; font-size: 1.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.ptag .u { font-size: .72rem; font-weight: 700; line-height: 1.1; }
+.ptag .n { grid-column: 1 / -1; font-size: .74rem; font-weight: 600; opacity: .85; }
+
+/* Info-bulle des graphiques */
+.chart-tt { position: fixed; z-index: 30; pointer-events: none; background: var(--text); color: var(--bg); font-size: .84rem; line-height: 1.35;
+  padding: .45rem .6rem; border-radius: 6px; max-width: 18rem; opacity: 0; transition: opacity .12s; }
+.chart-tt.on { opacity: 1; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: sticky; top: 0; z-index: 25; height: auto; max-height: 100vh; border-right: 0; border-bottom: 1px solid var(--line); padding: .7rem 1rem; }
+  .toc .brand-sub, .toc nav, .toc .tools, .toc .other-doc { display: none; }
+  .toc.open nav, .toc.open .tools, .toc.open .other-doc { display: block; }
+  .toc.open .tools { display: flex; }
+  .toc.open nav { margin-top: .6rem; max-height: 60vh; overflow-y: auto; }
+  .toc-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
+  .toc .brand { margin: 0; font-size: 1rem; }
+  .menu-btn { display: inline-block; }
+  main { padding-top: 1.4rem; }
+  .fig-box .mermaid { min-width: 30rem; }
+  .qlist li { grid-template-columns: 1.6rem 1fr; }
+  .qlist li .btn { grid-column: 2; justify-self: start; }
+}
+@media print {
+  .toc { display: none; } .shell { display: block; } details.more { border: 0; } details.more > .inner { display: block; }
+}
+
+/* ---------- Graphiques SVG (cascade, échelle de prix) ---------- */
+.chart { width: 100%; height: auto; display: block; min-width: 34rem; }
+.chart .bar { fill: var(--chart-a); }
+.chart .bar:hover, .chart .bar:focus { opacity: .85; outline: none; }
+.chart .step { fill: url(#hatch); stroke: var(--muted); stroke-width: 1.5; }
+.chart .step:hover, .chart .step:focus { stroke: var(--text); outline: none; }
+.chart .hatch-line { stroke: var(--muted); stroke-width: 1.5; }
+.chart .base { stroke: var(--muted); stroke-width: 1; }
+.chart .conn { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .thr { stroke: var(--chart-b); stroke-width: 2; stroke-dasharray: 7 5; }
+.chart .val { fill: var(--text); font: 700 14px "Atkinson Hyperlegible", sans-serif; font-variant-numeric: tabular-nums; }
+.chart .cat { fill: var(--muted); font: 400 12.5px "Atkinson Hyperlegible", sans-serif; }
+.chart .thr-l { fill: var(--text); font: 700 13px "Atkinson Hyperlegible", sans-serif; }
+.chart-title { font: 700 1.05rem/1.3 "Bricolage Grotesque", sans-serif; margin: 0 0 .5rem; }
+.invented { display: inline-block; font-size: .78rem; font-weight: 700; color: var(--tag-ink); background: var(--tag); border-radius: 3px; padding: .05rem .4rem; margin-left: .4rem; vertical-align: .15em; }
+
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="toc" aria-label="Sommaire">
+  <div class="toc-head">
+    <p class="brand">Comment c’est construit</p>
+    <button class="btn menu-btn" type="button" aria-expanded="false" aria-controls="toc-nav">Sommaire</button>
+  </div>
+  <p class="brand-sub">Onboarding technique · Proxi et Consors</p>
+  <nav id="toc-nav"><ol>
+<li><a href="#t-30s">En 30 secondes</a></li>
+<li><a href="#t-depots">Cartographie des dépôts</a></li>
+<li><a href="#t-c4">Architecture (C4)</a></li>
+<li><a href="#t-requete">Parcours d'une requête</a></li>
+<li><a href="#t-tenant">Modèle multi-tenant</a></li>
+<li><a href="#t-tools">Catalogue des tools MCP</a></li>
+<li><a href="#t-agentique">Architecture agentique</a></li>
+<li><a href="#t-infra">Infra GCP et déploiement</a></li>
+<li><a href="#t-local">Lancer le projet en local</a></li>
+<li><a href="#t-sante">Qualité et santé</a></li>
+<li><a href="#t-pilotage">Pilotage Tech Lead</a></li>
+<li><a href="#t-questions">Questions ouvertes</a></li>
+<li><a href="#t-glossaire">Glossaire technique</a></li>
+  </ol></nav>
+  <div class="tools"><button class="btn" type="button" data-theme-toggle aria-pressed="false">Thème clair</button></div>
+  <a class="other-doc" href="fonctionnel.html">Voir « À quoi ça sert, pour qui »</a>
+  <p class="small muted" style="margin-top:1.4rem">Généré le 10/12/2026 à partir du code des 6 dépôts. Exemples chiffrés inventés.</p>
+</aside>
+<main id="contenu">
+<section class="doc" id="t-30s" data-toc="En 30 secondes">
+  <h1>Deux applications de prix, un sigle trompeur</h1>
+  <p class="lede">« MCP » ne désigne pas ici le protocole des agents IA : c'est un <span class="tip" tabindex="0" data-tip="Le sigle est développé de trois façons selon les dépôts : Moteur Central Prix (Proxi), Module de calcul des prix de cession (mcp-core), Margin Calculation Platform (Consors).">sigle maison</span> pour des moteurs de calcul de prix. Le périmètre contient <strong>deux produits indépendants</strong> qui lisent les mêmes données Carrefour.</p>
+  <figure class="fig" id="fig-global">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Vue globale : deux produits, Proxi et Consors, qui lisent BigQuery Darwin"><script type="text/x-mermaid">
+flowchart LR
+  subgraph P["Tarification Proxi · PoC"]
+    PF["mcp-proxi-frontend<br/>Angular 21"] --> PB["mcp-proxi-backend<br/>Spring Boot 4.0"]
+    PB --> PDB[("PostgreSQL<br/>mcp_proxi")]
+  end
+  subgraph C["Consors · prix de cession HYPER et MARKET"]
+    CF["consors-frontend<br/>Angular 22"] --> CB["consors-backend<br/>BFF"]
+    CB --> MC["mcp-core<br/>moteur de calcul"]
+    MC --> CDB[("PostgreSQL<br/>mcp_hyper · mcp_market")]
+  end
+  DW[("BigQuery Darwin<br/>PRODUCTION")]
+  OP[("BigQuery Optiprice<br/>PRODUCTION")]
+  PB -. import quotidien 7 h .-> DW
+  MC -. imports du soir .-> DW
+  MC -. PVC optimisés .-> OP
+  MC == "GCS, BigQuery, Pub/Sub" ==> PX["Phénix<br/>système aval"]
+  classDef prod fill:#5a2a2a,stroke:#F2706A,color:#fff;
+  class DW,OP prod
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> aucune flèche ne relie Proxi à Consors ; leur seul point commun est la lecture des données de production Darwin.</figcaption>
+  </figure>
+  <ul class="facts prose">
+    <li><span class="b b-c">C</span> <strong>Tarification Proxi</strong> recommande un prix de vente et un prix de cession pour ~50 000 produits des magasins de proximité. C'est le PoC à faire grandir.<span class="src"><code>mcp-proxi-workspace/GEMINI.md:13</code></span></li>
+    <li><span class="b b-c">C</span> <strong>Consors</strong> calcule et publie les prix de cession des bannières HYPER et MARKET ; le calcul est dans <code>mcp-core</code>.<span class="src"><code>mcp-core/AGENTS.md:8</code> · <code>consors-backend/AGENTS.md:5-8</code></span></li>
+    <li><span class="b b-c">C</span> <strong>Aucun LLM, aucun tool MCP, aucun Vertex AI</strong> dans le produit. L'IA est dans la façon de coder : gemini-cli, OpenSpec, CodeGraph (voir <a href="#t-agentique">Architecture agentique</a>).<span class="src"><code>*/pom.xml</code> · <code>*/package.json</code> · <code>*/.gemini/settings.json</code></span></li>
+    <li><span class="b b-c">C</span> Stack homogène : Java 25, Spring Boot 4, PostgreSQL 17, Angular 21/22, pnpm 11, GitLab CI, images dans Artifactory, secrets dans Vault.</li>
+    <li><span class="b b-c">C</span> Le « tenant » est la <strong>bannière</strong> chez Consors (un schéma de base par bannière). Proxi n'a pas de tenant.</li>
+  </ul>
+  <ul class="legend-badges" aria-label="Légende des badges">
+    <li><span class="b b-c">C</span> confirmé dans le code (source citée)</li>
+    <li><span class="b b-h">H</span> hypothèse, à vérifier</li>
+    <li><span class="b b-q">?</span> inconnu, à demander</li>
+  </ul>
+</section>
+
+<section class="doc" id="t-depots" data-toc="Cartographie des dépôts">
+  <h2>Cartographie des dépôts</h2>
+  <figure class="fig" id="fig-depots">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Les six dépôts, leurs appels et leurs dépôts de déploiement"><script type="text/x-mermaid">
+flowchart TB
+  subgraph SPEC["Specs et harness IA"]
+    WS["mcp-proxi-workspace<br/>OpenSpec + gemini-cli<br/>aucun code"]
+  end
+  subgraph APPS["Applications"]
+    direction LR
+    PF["mcp-proxi-frontend"] -->|"/api"| PB["mcp-proxi-backend"]
+    CF["consors-frontend"] -->|"/api /auth"| CB["consors-backend"]
+    CB -->|"HTTP + JWT + X-Banner"| MC["mcp-core"]
+  end
+  subgraph DEP["Déploiement GitOps"]
+    CD["infra/consors-cd<br/>accès refusé"]
+    PCD["proxi-cd<br/>introuvable"]
+  end
+  WS -. specs de .-> PB
+  WS -. specs de .-> PF
+  MC -->|"CI : main vers dev, next_release vers recette"| CD
+  CB --> CD
+  CF --> CD
+  PB -. "déploiement commenté" .-> CD
+  PF -. "?" .-> PCD
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> les trois briques Consors se déploient via <code>consors-cd</code> ; les deux briques Proxi s'arrêtent à la construction de l'image.</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Dépôt</th><th>Rôle</th><th>Branche · dernier commit</th><th>Fiche</th></tr></thead>
+    <tbody>
+      <tr><td><code>mcp-core</code></td><td>Moteur des prix de cession Consors : imports Darwin/Optiprice, calcul, alertes, simulations, pilotage, publication. Port 8081. <span class="b b-c">C</span></td><td>main · 04/12/2026</td><td><a href="findings/mcp-core.md">mcp-core.md</a></td></tr>
+      <tr><td><code>consors-backend</code></td><td>BFF : SSO OIDC + relais HTTP vers mcp-core, sans base. Port 8080. <span class="b b-c">C</span></td><td>main · 03/12/2026</td><td><a href="findings/consors-backend.md">consors-backend.md</a></td></tr>
+      <tr><td><code>consors-frontend</code></td><td>Écrans prix de cession, paramètres, alertes, pilotage, simulations, admin. <span class="b b-c">C</span></td><td>main · 24/11/2026</td><td><a href="findings/consors-frontend.md">consors-frontend.md</a></td></tr>
+      <tr><td><code>mcp-proxi-backend</code></td><td>API + import quotidien Darwin + moteur de 5 règles de prix. Port 8080, sans authentification. <span class="b b-c">C</span></td><td>develop · 30/11/2026</td><td><a href="findings/mcp-proxi-backend.md">mcp-proxi-backend.md</a></td></tr>
+      <tr><td><code>mcp-proxi-frontend</code></td><td>Matrice de tarification + Centre de contrôles. Pas de chat. <span class="b b-c">C</span></td><td>develop · 26/11/2026</td><td><a href="findings/mcp-proxi-frontend.md">mcp-proxi-frontend.md</a></td></tr>
+      <tr><td><code>mcp-proxi-workspace</code></td><td>Specs OpenSpec de Proxi + règles des agents gemini-cli. <span class="b b-c">C</span></td><td>main · 01/12/2026</td><td><a href="findings/mcp-proxi-workspace.md">mcp-proxi-workspace.md</a></td></tr>
+      <tr><td><code>consors-cd</code></td><td>Dépôt GitOps de déploiement (dev, recette). Contenu inconnu. <span class="b b-q">?</span></td><td colspan="2"><span class="src"><code>mcp-core/.gitlab-ci.yml:66</code> · accès à demander</span></td></tr>
+      <tr><td><code>proxi-cd</code></td><td>Introuvable ; Proxi n'est probablement déployé nulle part. <span class="b b-h">H</span></td><td colspan="2"><span class="src"><code>mcp-proxi-backend/.gitlab-ci.yml:38-59</code></span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc" id="t-c4" data-toc="Architecture (C4)">
+  <h2>Architecture en deux niveaux de zoom</h2>
+  <p class="prose muted">Le modèle <span class="tip" tabindex="0" data-tip="C4 : une façon de dessiner une architecture par niveaux de zoom, comme une carte : le pays (contexte), puis la ville (conteneurs).">C4</span> se lit comme une carte : d'abord qui utilise quoi, puis de quelles briques le système est fait.</p>
+  <h3>Contexte : qui et quoi autour</h3>
+  <figure class="fig" id="fig-c4-contexte">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Contexte C4 : utilisateurs et systèmes externes"><script type="text/x-mermaid">
+flowchart LR
+  AP(["Analyste prix proximité"]) -->|"revoit et corrige les prix recommandés"| PROXI["Tarification Proxi"]
+  GC(["Gestionnaires prix de cession<br/>admin · editor · viewer"]) -->|"paramètre, surveille, simule"| CONSORS["Consors"]
+  CONSORS -->|"se connecte via"| SSO["SSO Carrefour OIDC"]
+  PROXI -->|"lit"| DARWIN[("Darwin · datalake Carrefour")]
+  CONSORS -->|"lit"| DARWIN
+  CONSORS -->|"lit les PVC optimisés"| OPTI[("Optiprice")]
+  CONSORS -->|"publie les prix de cession"| PHENIX["Phénix"]
+  PROXI -->|"photos produit"| MEDIA["API Media Carrefour"]
+  CONSORS -->|"photos produit"| MEDIA
+  CONSORS -->|"alertes d'erreur"| CHAT["Google Chat"]
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> Consors a des utilisateurs authentifiés et un système aval (Phénix) ; Proxi n'a ni l'un ni l'autre pour l'instant.</figcaption>
+  </figure>
+  <h3>Conteneurs : les briques</h3>
+  <figure class="fig" id="fig-c4-conteneurs">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Conteneurs C4 : fronts, backends, bases, services GCP"><script type="text/x-mermaid">
+flowchart TB
+  subgraph CONS["Consors"]
+    CF["consors-frontend<br/>Angular 22 · nginx :8090"]
+    CB["consors-backend · BFF<br/>Spring Boot 4.1 · :8080<br/>OIDC, RestClient, cache"]
+    MC["mcp-core<br/>Spring Boot 4.1 · :8081<br/>hexagonal, 24 contrôleurs, 8 jobs"]
+    DB1[("PostgreSQL 17<br/>schéma par bannière")]
+    CF --> CB --> MC --> DB1
+  end
+  subgraph PRX["Tarification Proxi"]
+    PF["mcp-proxi-frontend<br/>Angular 21 · nginx :8095"]
+    PB["mcp-proxi-backend<br/>Spring Boot 4.0 · :8080<br/>moteur de règles, 1 job"]
+    DB2[("PostgreSQL 17<br/>mcp_proxi")]
+    PF --> PB --> DB2
+  end
+  subgraph GCP["Google Cloud"]
+    BQD[("BigQuery Darwin PRD")]
+    BQO[("BigQuery Optiprice PRD")]
+    BQM[("BigQuery projet MCP dev<br/>pricing, simulation, pilotage")]
+    GCS[("GCS mcp-dev-gs")]
+    PS["Pub/Sub<br/>transfer-price-ingestion-completed"]
+  end
+  MC --> BQD
+  MC --> BQO
+  MC --> BQM
+  MC --> GCS
+  MC --> PS
+  PB --> BQD
+  NOLLM["Aucun LLM ni serveur MCP produit"]
+  style NOLLM stroke-dasharray: 5 5
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> mcp-core est la seule brique qui écrit dans GCP (publication) ; le cadre en pointillés rappelle l'absence de LLM.</figcaption>
+  </figure>
+  <details class="more"><summary>Sources de ces deux schémas</summary><div class="inner">
+    <p><span class="b b-c">C</span> Ports : <code>mcp-core/src/main/resources/application.yml:174</code>, <code>consors-frontend/site.conf:2</code>, <code>mcp-proxi-frontend</code> nginx 8095 ; publication : <code>mcp-core/.../AbstractPublishTransferPrice.java:49-77</code> ; Phénix : <code>mcp-core/docs/diagrams/global_architecture.mmd</code> ; Optiprice : <code>mcp-core/.../DarwinProductReader.java:138</code> ; Media : <code>mcp-proxi-backend/.../ApimMediaAdapter.java:41-54</code>, <code>consors-backend/.../ImageFetchService.java:61-67</code> ; Google Chat : <code>mcp-core/.../GoogleChatNotifier.java:23</code>.</p>
+    <p><span class="b b-h">H</span> Base PostgreSQL en Cloud SQL en dev/recette (diagramme seulement) ; exécution sur OneCaaS / GKE.</p>
+  </div></details>
+</section>
+
+<section class="doc" id="t-requete" data-toc="Parcours d'une requête">
+  <h2>Le parcours d'une requête</h2>
+  <p class="prose">Exemple : un gestionnaire Consors lance une <strong>simulation unitaire de prix de cession</strong> sur un produit de la bannière MARKET.</p>
+  <figure class="fig" id="fig-sequence">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Séquence d'une simulation Consors, de l'écran à la base et retour"><script type="text/x-mermaid">
+sequenceDiagram
+  autonumber
+  actor U as Gestionnaire
+  participant F as consors-frontend
+  participant B as consors-backend (BFF)
+  participant M as mcp-core
+  participant P as PostgreSQL mcp_market
+  U->>F: clique « Simuler » sur la fiche produit
+  F->>B: POST /api/transfer-prices/simulate (Bearer, X-Banner MARKET)
+  B->>B: vérifie le rôle fr_consors (viewer suffit)
+  B->>M: POST /api/transfer-prices/simulation (jeton et bannière relayés)
+  M->>M: BannerFilter place MARKET dans le contexte
+  M->>P: lit produit, tarifs, paramètres (schéma mcp_market)
+  P-->>M: lignes
+  M->>M: 2NET surbasé, marge magasin, PC, taxes, règles EGA, SRP
+  M-->>B: prix de cession simulé (rien n'est enregistré)
+  B-->>F: JSON
+  F-->>U: affiche le PC simulé
+  Note over B,M: Aucun LLM ni tool MCP dans ce parcours : du calcul déterministe
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> la bannière voyage dans un en-tête, de l'écran jusqu'au choix du schéma de base (étapes 2, 4 et 5).</figcaption>
+  </figure>
+  <h3>Le parcours d'une donnée chez Proxi</h3>
+  <figure class="fig" id="fig-proxi-flux">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Flux quotidien de Proxi, de BigQuery à l'écran"><script type="text/x-mermaid">
+sequenceDiagram
+  autonumber
+  participant S as Planificateur 7 h
+  participant B as mcp-proxi-backend
+  participant D as BigQuery Darwin
+  participant P as PostgreSQL mcp_proxi
+  actor A as Analyste prix
+  S->>B: déclenche l'import
+  B->>D: prix d'achat AE12/AE13, prix par rang, stocks, volumes, promos (région 001)
+  D-->>B: lignes
+  B->>P: historise (SCD2) puis calcule les recommandations (CONTACT)
+  A->>B: GET /api/v1/recommandations/matrix
+  B-->>A: matrice triée par évolution du PANN
+  A->>B: POST /api/v1/user-prices (prix acceptés ou corrigés)
+  B->>P: enregistre, statut TREATED
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> le calcul se fait au moment de l'import (étape 4) ; l'écran ne fait que lire et enregistrer les choix de l'analyste.</figcaption>
+  </figure>
+  <span class="src"><code>consors-backend/.../SecurityConfig.java:39-59</code> · <code>mcp-core/.../TransferPriceSimulationController.java:26</code> · <code>mcp-core/.../CalculatedTransferPrice.java:20-152</code> · <code>mcp-proxi-backend/.../PriceCalculationScheduler.java:21-36</code> · <code>mcp-proxi-backend/.../SaveUserPrices.java:91-97</code></span>
+</section>
+
+<section class="doc" id="t-tenant" data-toc="Modèle multi-tenant">
+  <h2>Le modèle multi-tenant : la bannière</h2>
+  <figure class="fig" id="fig-tenant">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Isolation par bannière dans mcp-core"><script type="text/x-mermaid">
+flowchart LR
+  R["Requête HTTP<br/>X-Banner: MARKET"] --> F{"BannerFilter<br/>en-tête présent ?"}
+  F -->|non| E400["400 Bad Request"]
+  F -->|oui, mis en majuscules| CTX["BannerContextHolder<br/>ThreadLocal + logs"]
+  J["Jobs planifiés"] -->|"bannière écrite en dur"| CTX
+  CTX --> DS["DynamicBannerDataSource"]
+  DS -->|HYPER| H[("pool Hikari<br/>schéma mcp_hyper")]
+  DS -->|MARKET| M[("pool Hikari<br/>schéma mcp_market")]
+  CTX -.->|"concaténé dans le nom de table"| BQ[("BigQuery<br/>fact_margin_daily_BANNIERE")]
+  JWT["Jeton JWT<br/>rôle fr_consors"] -. "aucun lien avec la bannière" .- CTX
+  classDef warn stroke:#E3A73E,stroke-width:2px;
+  class BQ,JWT warn
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> les deux liens orange : la bannière n'est pas contrôlée par rapport à l'utilisateur, et elle entre telle quelle dans des noms de tables BigQuery.</figcaption>
+  </figure>
+  <div class="clair">
+    <span class="clair-t">En clair</span>
+    <p>mcp-core est un <strong>centre commercial</strong> avec deux boutiques, HYPER et MARKET. Chaque boutique a sa propre réserve (son schéma de base). À l'entrée, le client montre un badge qui dit dans quelle boutique il va (l'en-tête <code>X-Banner</code>). Le vigile vérifie que le badge existe, mais <strong>pas qu'il correspond à la carte d'employé</strong> (le jeton de connexion) : n'importe quel employé Consors peut entrer dans les deux réserves.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Question</th><th>Réponse</th></tr></thead>
+    <tbody>
+      <tr><td>Identification</td><td>En-tête <code>X-Banner</code> (HYPER / MARKET), stocké côté front dans <code>localStorage</code>, choisi par les admins seulement. <span class="b b-c">C</span><span class="src"><code>consors-frontend/src/app/core/services/banner.service.ts:9-18</code> · <code>mcp-core/.../BannerFilter.java:25-36</code></span></td></tr>
+      <tr><td>Isolation des données</td><td>Un schéma PostgreSQL et un pool de connexions par bannière, schéma imposé par Hikari. <span class="b b-c">C</span><span class="src"><code>mcp-core/.../DataSourceConfig.java:46-70</code> · <code>mcp-core/src/main/resources/application.yml:64-68</code></span></td></tr>
+      <tr><td>Autorisation</td><td>Rôles globaux : aucun contrôle « cet utilisateur a-t-il droit à MARKET ? », ni dans le BFF ni dans mcp-core. <span class="b b-c">C</span><span class="src"><code>mcp-core/.../SecurityConfig.java:45-50</code> · <code>consors-backend/.../McpRestClientConfig.java:52-64</code></span></td></tr>
+      <tr><td>Configuration</td><td><code>banners.instances</code> dans <code>application.yml</code>, crons et tables BigQuery dupliqués par bannière. <span class="b b-c">C</span></td></tr>
+      <tr><td>Déploiement</td><td>Une seule instance sert les deux bannières (pas un déploiement par tenant). <span class="b b-h">H</span></td></tr>
+      <tr><td>Ajouter une bannière</td><td>Modifier l'enum <code>Banner</code>, la liste blanche des schémas, la config, les schedulers et les tables BigQuery. <span class="b b-c">C</span><span class="src"><code>mcp-core/.../BannerLiquibaseRunner.java:79-85</code></span></td></tr>
+      <tr><td>Et Proxi ?</td><td>Pas de tenant : la région (001 par défaut) n'isole rien, les recherches ne la filtrent pas. <span class="b b-c">C</span><span class="src"><code>mcp-proxi-backend/.../SearchPricingRecommendationRequest.java:14-33</code></span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="prose"><span class="b b-h">H</span> <strong>Bug probable :</strong> le recalcul asynchrone de tous les prix perd la bannière en changeant de fil d'exécution. Les tests le masquent, car ils fixent une bannière par défaut.<span class="src"><code>mcp-core/.../RefreshAllTransferPrice.java:21-39</code> · <code>mcp-core/src/test/java/com/carrefour/mcp/config/BaseIntegrationTest.java:44</code></span></p>
+</section>
+
+<section class="doc" id="t-tools" data-toc="Catalogue des tools MCP">
+  <h2>Catalogue des tools MCP</h2>
+  <p class="prose"><span class="b b-c">C</span> <strong>Le produit ne déclare aucun tool MCP</strong> : pas de SDK Model Context Protocol, pas de <code>@Tool</code>, pas d'appel à un LLM. Le seul serveur MCP du périmètre est <strong>CodeGraph</strong>, utilisé par les agents gemini-cli des développeurs pour naviguer dans le code.<span class="src"><code>git grep -niE "modelcontextprotocol|spring-ai|@Tool|McpServer|vertex|genai"</code> sans résultat produit · <code>mcp-core/.mcp.json:3-10</code></span></p>
+  <figure class="fig" id="fig-tools">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Où se trouve le seul serveur MCP : côté outillage de développement"><script type="text/x-mermaid">
+flowchart LR
+  DEV(["Développeur"]) --> GEM["gemini-cli<br/>agents + policies"]
+  GEM -->|"MCP : explore, search, callers, impact…"| CG["CodeGraph<br/>index local du code"]
+  GEM -->|"/opsx : propose, apply, archive"| OS["OpenSpec"]
+  CG --> REPO["Dépôts"]
+  APP["Applications Proxi et Consors"] -. "aucun MCP" .- REPO
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> MCP n'existe qu'à gauche, dans l'outillage des développeurs ; les applications n'en utilisent pas.</figcaption>
+  </figure>
+  <h3>Les opérations métier qui pourraient devenir des tools</h3>
+  <p class="prose muted">Si l'équipe veut un jour exposer le moteur à un agent IA, voici les opérations existantes les plus « outillables ». Elles sont déjà des API REST.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Opération</th><th>Ce que ça fait</th><th>Paramètres</th><th>Données touchées</th></tr></thead>
+    <tbody>
+      <tr><td><code>POST /api/transfer-prices/simulation</code><span class="src">mcp-core</span></td><td>Simule le prix de cession d'un produit, sans écrire</td><td>produit, paramètres surchargés ; en-tête <code>X-Banner</code></td><td>lecture PostgreSQL (bannière)</td></tr>
+      <tr><td><code>POST /api/simulations</code><span class="src">mcp-core</span></td><td>Lance une simulation de marge de masse (asynchrone)</td><td>période ≤ 366 j, surcharges, inflation 2NET/PVC</td><td>écrit <code>simulation_session</code>, BigQuery <code>simulation.*</code></td></tr>
+      <tr><td><code>POST /api/products/diagnostic</code><span class="src">mcp-core</span></td><td>Explique pourquoi un produit est exclu de Consors</td><td>1 à 5 IFLS, bannière</td><td>lecture Darwin + PostgreSQL</td></tr>
+      <tr><td><code>GET /api/product-alerts</code><span class="src">mcp-core</span></td><td>Liste les anomalies de prix (11 types)</td><td>périmètre, statut, nomenclature</td><td>lecture <code>product_alerting</code></td></tr>
+      <tr><td><code>GET /api/v1/margins</code><span class="src">mcp-core</span></td><td>Marges consolidées par magasin</td><td>période, magasin, nomenclature</td><td>lecture BigQuery <code>pilotage.*</code></td></tr>
+      <tr><td><code>POST /api/admin/transfer-prices/publish</code><span class="src">mcp-core</span></td><td>Publie les prix de cession vers l'aval</td><td><code>promo</code> oui/non</td><td><strong>écrit</strong> GCS, BigQuery, Pub/Sub</td></tr>
+      <tr><td><code>GET /api/v1/recommandations/matrix</code><span class="src">mcp-proxi-backend</span></td><td>Matrice des prix recommandés</td><td>filtres, tri (évolution du PANN)</td><td>lecture <code>mcp_proxi</code></td></tr>
+      <tr><td><code>GET /api/v1/recommandations/simulate</code><span class="src">mcp-proxi-backend</span></td><td>Calcule une recommandation à la volée</td><td>IFLS, région, date</td><td>lecture seule</td></tr>
+      <tr><td><code>PUT /api/v1/regions/{r}/workflows/{w}/rules</code><span class="src">mcp-proxi-backend</span></td><td>Modifie l'ordre et les paramètres des règles</td><td>région, workflow, règles</td><td><strong>écrit</strong> <code>workflow_rule_*</code> (sans auth)</td></tr>
+      <tr><td><code>POST /api/v1/user-prices</code><span class="src">mcp-proxi-backend</span></td><td>Enregistre les prix choisis par l'analyste</td><td>liste de prix</td><td><strong>écrit</strong> prix USER, statut TREATED</td></tr>
+    </tbody>
+  </table></div>
+  <details class="more"><summary>Les tools du serveur MCP CodeGraph (outillage de dev)</summary><div class="inner">
+    <p><code>explore</code>, <code>node</code>, <code>search</code>, <code>callers</code>, <code>callees</code>, <code>impact</code>, <code>status</code> : naviguer dans le graphe du code (qui appelle quoi, impact d'un changement). Lancé par <code>codegraph serve --mcp</code>. <span class="b b-c">C</span><span class="src"><code>consors-backend/.gemini/settings.json:21-33</code> · <code>mcp-proxi-workspace/.gemini/settings.json:17-27</code></span></p>
+  </div></details>
+</section>
+
+<section class="doc" id="t-agentique" data-toc="Architecture agentique">
+  <h2>L'architecture agentique : comment l'équipe code avec l'IA</h2>
+  <p class="lede">L'IA n'est pas dans le produit, elle est dans l'atelier. Chaque développeur travaille avec un <span class="tip" tabindex="0" data-tip="Agent IA : un programme qui s'appuie sur un modèle de langage (LLM) pour enchaîner seul des actions (lire un fichier, le modifier, lancer une commande) jusqu'à atteindre un but.">agent IA</span>, Gemini CLI, encadré par des règles écrites dans les dépôts. L'ensemble de cet outillage s'appelle le <span class="tip" tabindex="0" data-tip="Harness : littéralement « harnais ». Tout ce qui entoure l'agent pour le guider et le retenir : consignes, outils, sous-agents, règles d'autorisation, scripts de contrôle.">harness</span>. <span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/GEMINI.md:1-9</code> · <code>*/.gemini/settings.json</code></span></p>
+
+  <figure class="fig" id="fig-agentique">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Les couches du harness : toi, l'orchestrateur, les sous-agents, les outils et les garde-fous"><script type="text/x-mermaid">
+flowchart TB
+  DEV(["Toi, le développeur"]) -->|"une demande ou une commande /opsx:…"| ORCH
+  subgraph CTX["Ce que Gemini lit au démarrage"]
+    GM["GEMINI.md, AGENTS.md<br/>règles du dépôt"]
+    OSC["openspec/config.yaml<br/>contexte produit"]
+    IGN[".geminiignore<br/>fichiers interdits"]
+  end
+  CTX --> ORCH["Gemini CLI<br/>l'orchestrateur"]
+  ORCH -.->|"charge si le sujet s'y prête"| SK["Skills<br/>us-validator…"]
+  ORCH -->|"tâche [backend]"| BD["Sous-agent<br/>backend-dev"]
+  ORCH -->|"tâche [frontend]"| FD["Sous-agent<br/>frontend-dev"]
+  ORCH -->|"fin du change"| RV["Sous-agent reviewer<br/>lecture seule"]
+  BD & FD & RV -->|"via MCP"| CG["CodeGraph<br/>carte du code"]
+  BD & FD & RV --> ACT["Actions : lire, écrire,<br/>lancer une commande"]
+  ACT --> GUARD{"Policies et hooks<br/>autorisé ?"}
+  GUARD -->|oui| REPO[("Dépôts de code")]
+  GUARD -->|non| STOP["Refusé, l'agent<br/>doit s'arrêter"]
+  classDef human stroke:#E3A73E,stroke-width:2px;
+  class DEV human
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> l'orchestrateur ne touche jamais au code lui-même ; toute action passe par un sous-agent, puis par le contrôle des garde-fous avant d'atteindre les dépôts.</figcaption>
+  </figure>
+
+  <div class="clair">
+    <span class="clair-t">En clair</span>
+    <p>Pense à un <strong>chantier</strong>. Toi, tu es le maître d'ouvrage : tu valides le plan et tu réceptionnes les travaux. Gemini est le <strong>chef de chantier</strong> : il lit le livret d'accueil (<code>GEMINI.md</code>), découpe le travail et appelle des <strong>artisans spécialisés</strong> (les sous-agents). Avant de construire, on dessine le <strong>plan d'architecte</strong> (OpenSpec). Les artisans consultent le <strong>plan du bâtiment existant</strong> (CodeGraph). À l'entrée, un <strong>règlement intérieur</strong> (les policies) et un <strong>vigile</strong> (les hooks) empêchent les gestes dangereux, comme casser un mur porteur (commiter, pousser, lire un secret).</p>
+  </div>
+
+  <h3>Les briques, une par une</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Brique</th><th>Ce que c'est, en mots simples</th><th>Analogie</th><th>Dans les dépôts</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Gemini CLI</strong></td><td>Un assistant IA qui tourne dans le terminal. Il lit tes fichiers, propose des modifications et lance des commandes. Selon le réglage, il te demande la permission avant d'agir.</td><td>Un collègue très rapide, qui attend ton feu vert pour les gestes importants.</td><td>Version 0.73.0 installée. <span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/doctor.mjs</code></span></td></tr>
+      <tr><td><strong>Fichier de contexte</strong><br/><code>GEMINI.md</code>, <code>AGENTS.md</code></td><td>Le mode d'emploi du dépôt, que Gemini lit tout seul à chaque démarrage : architecture, commandes de build, interdits. Il fixe aussi qui a le dernier mot : ta demande, puis le <code>GEMINI.md</code> du dépôt, puis celui du workspace.</td><td>Le livret d'accueil d'un nouvel employé.</td><td>Ordre de priorité écrit noir sur blanc. <span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/GEMINI.md:17-23</code> · <code>mcp-core/.gemini/settings.json:8</code></span></td></tr>
+      <tr><td><strong>Contexte</strong> (fenêtre de contexte)</td><td>Tout ce que l'IA a « sous les yeux » à un instant donné : consignes, fichiers lus, échanges. Sa taille est limitée ; plus on y met de fichiers inutiles, moins l'IA est précise.</td><td>Le plan de travail d'un cuisinier : s'il est encombré, il travaille mal.</td><td>D'où la règle « localiser avant de lire ». <span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/GEMINI.md:78-82</code></span></td></tr>
+      <tr><td><strong>OpenSpec</strong></td><td>Une méthode et un petit outil qui obligent à écrire <em>ce qu'on va changer</em> avant d'écrire le code. Un <strong>change</strong> est un dossier qui contient la proposition, les specs modifiées (le <strong>delta</strong>), le design et la liste des tâches.</td><td>Le plan d'architecte, signé avant de poser la première brique.</td><td>Contexte produit et règles par document dans <code>openspec/config.yaml</code>. <span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/openspec/config.yaml:1-12</code> · <code>GEMINI.md:25-33</code></span></td></tr>
+      <tr><td><strong>Commande personnalisée</strong><br/><code>/opsx:propose</code>, <code>/consors:review</code></td><td>Un raccourci qui envoie à Gemini une longue consigne déjà rédigée par l'équipe. Tu tapes un mot, il reçoit une page d'instructions.</td><td>Le bouton « programme coton » d'une machine à laver.</td><td>Fichiers <code>.toml</code> dans <code>.gemini/commands/</code>. <span class="b b-c">C</span><span class="src"><code>*/.gemini/commands/opsx/*.toml</code></span></td></tr>
+      <tr><td><strong>Orchestrateur</strong></td><td>La session Gemini que tu lances. Son rôle : comprendre la demande, découper, déléguer aux sous-agents, contrôler leur rapport. Il n'écrit jamais de code applicatif lui-même.</td><td>Le chef de chantier, qui ne tient pas la truelle.</td><td><span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/GEMINI.md:39-45</code> · <code>:55-56</code></span></td></tr>
+      <tr><td><strong>Sous-agent</strong><br/><code>backend-dev</code>, <code>reviewer</code>…</td><td>Un Gemini spécialisé, défini dans un fichier : sa consigne, la liste des outils qu'il a le droit d'utiliser, et un nombre maximum de <strong>tours</strong>. Il travaille dans son coin et rend un rapport.</td><td>L'artisan (plombier, électricien) appelé pour une tâche précise.</td><td>Le <code>reviewer</code> n'a pas l'outil d'écriture : il ne peut que lire. <span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/.gemini/agents/backend-dev.md:1-17</code> · <code>reviewer.md:4-14</code></span></td></tr>
+      <tr><td><strong>Tour</strong> (<em>turn</em>)</td><td>Un aller-retour de l'agent : il réfléchit, fait une action, lit le résultat. <code>max_turns</code> plafonne ce nombre pour qu'un agent ne tourne pas en rond.</td><td>Un forfait d'heures : au-delà, on s'arrête et on fait le point.</td><td>60 pour backend-dev, 80 pour frontend-dev, 150 pour l'agent de mcp-core. <span class="b b-c">C</span><span class="src"><code>backend-dev.md:16</code> · <code>mcp-core/.gemini/agents/senior-backend-dev.md:18</code></span></td></tr>
+      <tr><td><strong>Skill</strong><br/><code>us-validator</code></td><td>Une fiche de méthode (un fichier <code>SKILL.md</code>) que Gemini ne charge que quand le sujet s'y prête, grâce à sa description. Ce n'est pas une commande : tu ne la tapes pas, tu la demandes.</td><td>La fiche recette qu'on sort du classeur seulement au moment de cuisiner ce plat.</td><td><span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/.gemini/skills/us-validator/SKILL.md:1-4</code></span></td></tr>
+      <tr><td><strong>MCP</strong> (Model Context Protocol)</td><td>Une prise standard qui permet à une IA de se brancher sur un outil extérieur et de l'utiliser comme une fonction.</td><td>La prise USB : n'importe quel appareil compatible se branche.</td><td>Un seul serveur MCP branché : CodeGraph. <span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/.gemini/settings.json:16-27</code></span></td></tr>
+      <tr><td><strong>CodeGraph</strong></td><td>Un index du code, rangé dans <code>.codegraph/</code> : qui appelle qui, où est défini quoi, ce qu'un changement impacte. L'agent l'interroge au lieu d'ouvrir des dizaines de fichiers.</td><td>Le plan du métro : on voit les correspondances sans parcourir chaque tunnel.</td><td>Index construit sur tes 5 dépôts de code. Les agents n'ont pas le droit de le reconstruire. <span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/.gemini/project-policies/workspace.toml:77-79</code></span></td></tr>
+      <tr><td><strong>Policy</strong></td><td>Une règle écrite (fichier <code>.toml</code>) qui dit, pour chaque action de l'IA : <em>autorisé</em>, <em>refusé</em> ou <em>demande-moi</em>. Chaque règle a une priorité ; la plus haute l'emporte.</td><td>Le règlement intérieur affiché à l'entrée.</td><td>Interdits à 999, au-dessus des « Autoriser toujours » cliqués en session (950) : un clic ne peut pas lever un interdit. <span class="b b-c">C</span><span class="src"><code>workspace.toml:14-21</code></span></td></tr>
+      <tr><td><strong>Hook</strong></td><td>Un petit script lancé automatiquement à un moment précis : au démarrage, avant ou après une action. Il peut bloquer l'action, ajouter une information ou envoyer une notification.</td><td>Le portique de sécurité, qui sonne avant que tu passes.</td><td>Garde-fous de mcp-core et consors-backend ; notifications Google Chat dans Proxi. <span class="b b-c">C</span><span class="src"><code>mcp-core/.gemini/hooks/guard-shell.js:1-3</code> · <code>mcp-proxi-workspace/.gemini/settings.json:29-60</code></span></td></tr>
+      <tr><td><code>.geminiignore</code></td><td>La liste des fichiers que l'IA n'a pas le droit de lire : dépendances, fichiers compilés, dossier <code>.git</code>, secrets.</td><td>Les pièces fermées à clé.</td><td><span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/.geminiignore:1-4</code></span></td></tr>
+      <tr><td><strong>Mode d'approbation</strong></td><td>Le niveau d'autonomie de Gemini. <code>default</code> : il demande avant chaque modification et chaque commande. <code>auto_edit</code> : il modifie les fichiers sans demander, mais demande toujours pour les commandes non autorisées.</td><td>Laisser les clés de la maison, ou seulement celles du garage.</td><td>Proxi en <code>auto_edit</code>, consors-backend en <code>default</code>. <span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/.gemini/settings.json:3</code> · <code>consors-backend/.gemini/settings.json:16</code></span></td></tr>
+      <tr><td><strong>Checkpointing</strong></td><td>Avant chaque modification, Gemini garde une copie des fichiers. La commande <code>/restore</code> revient à cet état.</td><td>Un Ctrl+Z géant.</td><td>Activé dans mcp-core et consors-backend, pas dans Proxi. <span class="b b-c">C</span><span class="src"><code>mcp-core/.gemini/settings.json:3</code> · <code>consors-backend/.gemini/settings.json:17</code></span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>La logique : les sept règles du jeu</h3>
+  <figure class="fig" id="fig-agentique-seq">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Séquence d'un /opsx:apply : délégation, garde-fous, relance unique, revue"><script type="text/x-mermaid">
+sequenceDiagram
+  actor Toi
+  participant O as Orchestrateur
+  participant B as backend-dev
+  participant F as frontend-dev
+  participant G as Garde-fous
+  participant R as reviewer
+  Toi->>O: /opsx:apply (change déjà validé)
+  O->>O: lit tasks.md du change
+  O->>B: tâche [backend] n°1 + chemin du change
+  B->>G: écrire un fichier, lancer mvn verify
+  G-->>B: autorisé (un git commit serait refusé)
+  B-->>O: rapport, vérification OK
+  O->>F: tâche [frontend] n°2
+  F-->>O: rapport, vérification EN ÉCHEC
+  O->>F: une seule relance, avec l'erreur exacte
+  F-->>O: vérification OK
+  O->>R: relire le diff du change
+  R-->>O: remarques, sans rien modifier
+  O-->>Toi: résumé, puis à toi de commiter et d'ouvrir la MR
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> la relance après l'échec n'a lieu qu'une fois ; un deuxième échec remonte jusqu'à toi au lieu d'être « bricolé » par l'orchestrateur.</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Règle</th><th>Pourquoi</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Le plan avant le code.</strong> <code>/opsx:propose</code> s'arrête obligatoirement : tu valides la proposition avant toute ligne de code.</td><td>Une erreur de compréhension coûte une relecture, pas une semaine de code.</td><td><span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/GEMINI.md:30</code></span></td></tr>
+      <tr><td><strong>2. Le chef délègue, il ne code pas.</strong> Tâche <code>[backend]</code> vers backend-dev, <code>[frontend]</code> vers frontend-dev, revue vers reviewer.</td><td>Chaque spécialiste ne charge que ce qui concerne son dépôt : contexte plus léger, travail plus juste.</td><td><span class="b b-c">C</span><span class="src"><code>GEMINI.md:36-45</code></span></td></tr>
+      <tr><td><strong>3. Un seul contrat d'API.</strong> Les échanges entre le front et le back sont décrits une fois, dans le <code>design.md</code> du change. Un trou dans ce contrat arrête tout.</td><td>Le back et le front avancent séparément sans se contredire.</td><td><span class="b b-c">C</span><span class="src"><code>GEMINI.md:68</code></span></td></tr>
+      <tr><td><strong>4. Une seule relance.</strong> Si un sous-agent échoue, l'orchestrateur le relance une fois avec l'erreur exacte, puis s'arrête et te montre le problème.</td><td>Évite qu'une IA tourne en boucle ou masque une erreur.</td><td><span class="b b-c">C</span><span class="src"><code>GEMINI.md:55-66</code></span></td></tr>
+      <tr><td><strong>5. Localiser avant de lire.</strong> CodeGraph d'abord, recherche de texte ensuite, fichier entier en dernier.</td><td>Garde le contexte propre et réduit le coût.</td><td><span class="b b-c">C</span><span class="src"><code>GEMINI.md:78-82</code></span></td></tr>
+      <tr><td><strong>6. Délégation rapide pour les petits correctifs.</strong> Si la demande ne touche qu'un dépôt et ni les specs ni l'API : 2 à 3 échanges, puis délégation directe, sans change OpenSpec.</td><td>Pas de cérémonie pour corriger un libellé.</td><td><span class="b b-c">C</span><span class="src"><code>GEMINI.md:37</code> · <code>:47-53</code></span></td></tr>
+      <tr><td><strong>7. Git reste humain.</strong> Aucun agent ne commite, ne pousse, ne change de branche. Tu relis et tu signes. Dans consors-backend et consors-frontend, la règle est plus souple : voir les garde-fous ci-dessous.</td><td>Toute modification passe par ta relecture et par une MR revue par l'équipe.</td><td><span class="b b-c">C</span><span class="src"><code>GEMINI.md:72</code> · <code>workspace.toml:23-60</code></span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Les garde-fous : deux serrures pour la même porte</h3>
+  <div class="clair">
+    <span class="clair-t">En clair</span>
+    <p>Les <strong>policies</strong> sont le règlement : précis, mais chacun doit l'avoir chez lui. Gemini CLI ignore aujourd'hui les policies rangées dans le dossier du dépôt : il faut les déclarer dans les réglages (Proxi) ou les copier dans son dossier personnel <code>~/.gemini/policies</code> (Consors). Les <strong>hooks</strong> sont le vigile : un script rangé dans le dépôt, actif pour tout le monde sans rien installer. Les équipes Consors doublent donc certains interdits dans les deux.</p>
+    <span class="src"><code>workspace.toml:3-6</code> · <code>mcp-core/.gemini/policies/rules.toml:3-6</code> · <code>mcp-core/.gemini/hooks/guard-shell.js:1-3</code></span>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ce qui est bloqué</th><th>Par quoi</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Commit, push, merge, rebase, reset, changement de branche</td><td><strong>Refus</strong> dans Proxi (policies) et mcp-core (policies et hook <code>guard-shell</code>). <strong>Simple demande de confirmation</strong> dans consors-backend, et consigne écrite seulement dans consors-frontend.</td><td><span class="b b-c">C</span><span class="src"><code>workspace.toml:23-60</code> · <code>mcp-core/.gemini/policies/rules.toml:12-15</code> · <code>mcp-core/.gemini/hooks/guard-shell.js:14-20</code> · <code>consors-backend/.gemini/policies/consors-backend.toml:84-86</code> · <code>consors-frontend/GEMINI.md:254</code></span></td></tr>
+      <tr><td>Commandes irréversibles ou qui exposent des secrets</td><td>hook <code>guard-shell</code> (consors-backend, mcp-core)</td><td><span class="b b-c">C</span><span class="src"><code>consors-backend/.gemini/hooks/guard-shell.mjs:1-2</code></span></td></tr>
+      <tr><td>Lire la configuration Git ou les identifiants (une URL de dépôt peut cacher un jeton)</td><td>policies et <code>.geminiignore</code></td><td><span class="b b-c">C</span><span class="src"><code>workspace.toml:62-65</code></span></td></tr>
+      <tr><td>Écrire un secret ou un fichier de clé</td><td>hook <code>guard-write</code> (consors-backend), hook <code>guard-files</code> (mcp-core)</td><td><span class="b b-c">C</span><span class="src"><code>consors-backend/.gemini/hooks/guard-write.mjs:1</code> · <code>mcp-core/.gemini/hooks/guard-files.js:2</code></span></td></tr>
+      <tr><td>Modifier un changeSet Liquibase déjà livré</td><td>hook <code>guard-files</code> (mcp-core)</td><td><span class="b b-c">C</span><span class="src"><code>mcp-core/.gemini/hooks/guard-files.js:24</code></span></td></tr>
+      <tr><td>Importer une technique interdite dans le cœur métier (architecture hexagonale)</td><td>hook <code>check-domain-imports</code> (mcp-core), après chaque écriture</td><td><span class="b b-c">C</span><span class="src"><code>mcp-core/.gemini/hooks/check-domain-imports.js:2-3</code></span></td></tr>
+      <tr><td>Reconstruire l'index CodeGraph ou modifier la configuration des agents</td><td>policies (Proxi)</td><td><span class="b b-c">C</span><span class="src"><code>workspace.toml:77-79</code></span></td></tr>
+      <tr><td>Toute écriture par le reviewer, même via le shell</td><td>liste d'outils du sous-agent et policies</td><td><span class="b b-c">C</span><span class="src"><code>reviewer.md:4-11</code> · <code>workspace.toml:88</code></span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Quatre harness, quatre dialectes</h3>
+  <p class="prose muted">Chaque équipe a monté son propre harness. Les principes sont les mêmes, les noms et les réglages diffèrent.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Élément</th><th>Proxi (workspace)</th><th>consors-backend</th><th>consors-frontend</th><th>mcp-core</th></tr></thead>
+    <tbody>
+      <tr><td>Où lancer <code>gemini</code></td><td>racine du workspace</td><td>racine du dépôt</td><td>racine du dépôt</td><td>racine du dépôt</td></tr>
+      <tr><td>Sous-agents (tours max)</td><td>backend-dev (60), frontend-dev (80), reviewer (60)</td><td>bff-developer (60), mcp-contract-checker (40), security-reviewer (30)</td><td>frontend-dev (non plafonné)</td><td>senior-backend-dev (150), superviseur-tatillon (80)</td></tr>
+      <tr><td>Skills maison</td><td>us-validator, bq-schema-explorer, proxi-analyse-reco ; plus 3 dans les dépôts de code</td><td>bff-endpoint</td><td>playwright-expert, migration-ngprime-marcel, dependency-vulnerability-fixer</td><td>6 skills <code>consors-*</code> (BigQuery Darwin, Liquibase, REST, persistance, tests, rétro-spec)</td></tr>
+      <tr><td>Commandes en plus de <code>/opsx:*</code></td><td>aucune</td><td><code>/consors:</code> verify, review, impact, endpoint, sonar</td><td>aucune</td><td><code>/consors:</code> apply, verify, review, retro-spec, selftest ; <code>/stuck:reassess</code></td></tr>
+      <tr><td>Hooks</td><td>notifications Google Chat (début, fin, demande de permission)</td><td>contexte au démarrage, guard-write, guard-shell</td><td>aucun</td><td>contexte au démarrage, guard-shell, guard-files, check-domain-imports</td></tr>
+      <tr><td>Policies chargées</td><td>automatiquement, via <code>policyPaths</code></td><td>copie manuelle dans <code>~/.gemini/policies</code></td><td><span class="b b-h">H</span> fichier présent mais sans effet sans copie</td><td>copie manuelle dans <code>~/.gemini/policies</code></td></tr>
+      <tr><td>CodeGraph</td><td>1 outil (<code>codegraph_explore</code>)</td><td>7 outils</td><td>non déclaré</td><td>déclaré</td></tr>
+      <tr><td>Git en écriture</td><td>refusé</td><td>demande de confirmation</td><td>consigne écrite seulement</td><td>refusé</td></tr>
+      <tr><td>Mode d'approbation · Ctrl+Z</td><td><code>auto_edit</code> · non</td><td><code>default</code> · oui</td><td>par défaut · non</td><td>par défaut · oui</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src"><code>*/.gemini/settings.json</code> · <code>*/.gemini/agents/*.md</code> · <code>*/.gemini/skills/*/SKILL.md</code> · <code>*/.gemini/commands/**</code> · <code>*/.gemini/hooks/*</code>, lus le 10/12/2026 <span class="b b-c">C</span></p>
+  <p class="prose"><span class="b b-h">H</span> Les trois dépôts Consors désactivent quatre skills qu'ils n'ont pas écrits (<code>carrefour-testing</code>, <code>gemini-env-setup</code>, <code>qe-score</code>, <code>tech-score</code>) : ils viennent sans doute d'une extension Gemini commune à Carrefour, installée sur les postes.<span class="src"><code>mcp-core/.gemini/settings.json:18</code> · <code>consors-backend/.gemini/settings.json:77</code></span></p>
+  <p class="prose">Le pas-à-pas d'une Jira, commande par commande, est dans <a href="workflow-jira.html">Livrer une Jira de bout en bout</a>.</p>
+
+  <h3>Lecture Tech Lead</h3>
+  <div class="two">
+    <div>
+      <p><strong>Ce qui est solide</strong></p>
+      <ul>
+        <li>Des interdits Git et secrets que l'on ne peut pas lever d'un clic. <span class="b b-c">C</span></li>
+        <li>Le plan validé avant le code, et un contrat d'API unique entre front et back. <span class="b b-c">C</span></li>
+        <li>Un vrai souci du coût : CodeGraph, délégation rapide, relance unique. <span class="b b-c">C</span></li>
+        <li>Le harness de mcp-core se teste lui-même : <code>/consors:selftest</code> vérifie hooks, skills, CodeGraph et sous-agents. <span class="b b-c">C</span><span class="src"><code>mcp-core/.gemini/commands/consors/selftest.toml:1</code></span></li>
+      </ul>
+    </div>
+    <div>
+      <p><strong>Ce qui fragilise</strong></p>
+      <ul>
+        <li>Quatre harness différents : un développeur qui change de dépôt réapprend tout. <span class="b b-c">C</span></li>
+        <li>Policies dépendantes d'une copie manuelle sur chaque poste, sauf Proxi. <span class="b b-c">C</span></li>
+        <li>Dans consors-backend, commit et push ne sont pas interdits : un clic sur « Autoriser » suffit. consors-frontend n'a ni règle Git, ni hook, ni CodeGraph déclaré. <span class="b b-c">C</span></li>
+        <li>Deux versions d'OpenSpec (1.16.0 dans consors-backend, 1.14.1 ailleurs). <span class="b b-c">C</span></li>
+        <li>Skill <code>bq-schema-explorer</code> cassé (mauvais nom de fichier) et pas de MCP Jira : le ticket se colle à la main. <span class="b b-c">C</span></li>
+        <li>Le harness semble porté par peu de personnes. <span class="b b-h">H</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Décision à prendre avec l'équipe</th><th>Ce que ça apporte</th></tr></thead>
+    <tbody>
+      <tr><td>Un socle commun (interdits Git et secrets, conventions de commandes) partagé par les quatre harness, par exemple en extension Gemini interne</td><td>Une seule chose à apprendre et à maintenir</td></tr>
+      <tr><td>Passer les garde-fous critiques en hooks dans chaque dépôt, consors-frontend compris</td><td>Protection active sans installation manuelle</td></tr>
+      <tr><td>Figer une version d'OpenSpec pour tous les dépôts</td><td>Mêmes commandes, mêmes fichiers générés</td></tr>
+      <tr><td>Brancher un MCP Jira en lecture seule</td><td>Ticket, critères et pièces jointes lus directement par l'agent</td></tr>
+      <tr><td>Corriger <code>bq-schema-explorer</code> et ouvrir les droits BigQuery des développeurs</td><td>La validation des US vérifie vraiment les données Darwin</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc" id="t-infra" data-toc="Infra GCP et déploiement">
+  <h2>Infra GCP et déploiement</h2>
+  <figure class="fig" id="fig-gitops">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Chaîne GitOps du commit à l'environnement"><script type="text/x-mermaid">
+flowchart LR
+  MR["Merge request<br/>hooks : Conventional Commits, Spotless"] --> CI["GitLab CI<br/>templates af_templates"]
+  CI --> T["build, tests<br/>Testcontainers, WireMock, Playwright"]
+  T --> SQ["Sonar<br/>non bloquant"]
+  SQ --> IMG["image Docker<br/>Artifactory mcp-docker-local"]
+  IMG -->|"branche main"| CD1["pipeline aval consors-cd"]
+  IMG -->|"branche next_release"| CD2["pipeline aval consors-cd"]
+  CD1 --> DEV["dev<br/>OneCaaS / GKE"]
+  CD2 --> REC["recette"]
+  DEV --> KAR["tests Karate + Playwright<br/>projets test-automation"]
+  REC --> KAR
+  REC -. "?" .-> PRD["production<br/>non visible"]
+  IMG -. "Proxi : s'arrête ici" .-> STOP(["fin"])
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> le passage en production n'apparaît dans aucun dépôt lu ; il vit probablement dans <code>consors-cd</code>, auquel tu n'as pas accès.</figcaption>
+  </figure>
+  <div class="two">
+    <div>
+      <h3>Environnements</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Env.</th><th>Déclencheur</th><th>Statut</th></tr></thead>
+        <tbody>
+          <tr><td>local</td><td>profil <code>dev</code>, Docker</td><td><span class="b b-c">C</span></td></tr>
+          <tr><td>dev</td><td>branche <code>main</code></td><td><span class="b b-c">C</span><span class="src"><code>mcp-core/.gitlab-ci.yml:56-70</code></span></td></tr>
+          <tr><td>recette</td><td>branche <code>next_release</code></td><td><span class="b b-c">C</span><span class="src"><code>mcp-core/.gitlab-ci.yml:75-89</code></span></td></tr>
+          <tr><td>production</td><td>inconnu</td><td><span class="b b-q">?</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Services utilisés</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Service</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td>BigQuery</td><td>Darwin (prd), Optiprice (prd), projet MCP dev <span class="b b-c">C</span></td></tr>
+          <tr><td>Cloud Storage</td><td>bucket <code>mcp-dev-gs</code> (CSV publiés) <span class="b b-c">C</span></td></tr>
+          <tr><td>Pub/Sub</td><td>topic de fin de publication, abonnement Optiprice inactif <span class="b b-c">C</span></td></tr>
+          <tr><td>PostgreSQL</td><td>Cloud SQL <span class="b b-h">H</span></td></tr>
+          <tr><td>Exécution</td><td>OneCaaS <span class="b b-c">C</span>, GKE <span class="b b-h">H</span></td></tr>
+          <tr><td>Hors GCP</td><td>Vault <code>kv-mcp</code>, Artifactory, SSO Carrefour <span class="b b-c">C</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <span class="src"><code>mcp-core/src/main/resources/application.yml:128-167</code> · <code>mcp-core/docs/swagger.md:9</code> · <code>mcp-core/AGENTS.md:10</code> · <code>*/.gitlab-ci.yml</code></span>
+</section>
+
+<section class="doc" id="t-local" data-toc="Lancer le projet en local">
+  <h2>Lancer le projet en local</h2>
+  <figure class="fig" id="fig-local">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Ordre de démarrage des deux piles locales"><script type="text/x-mermaid">
+flowchart LR
+  subgraph PC["start-local.sh consors"]
+    A1[("PostgreSQL :5432")] --> A2["mcp-core :8081"] --> A3["consors-backend :8080"] --> A4["consors-frontend :4200"]
+  end
+  subgraph PP["start-local.sh proxi"]
+    B1[("PostgreSQL :5435")] --> B2["mcp-proxi-backend :8080"] --> B3["mcp-proxi-frontend :4200<br/>écran affiché, base vide"]
+  end
+  A4 -.->|"client OIDC factice"| SSO["SSO Carrefour<br/>refuse : HTTP 400"]
+  classDef ok stroke:#46C486,stroke-width:2px;
+  classDef warn stroke:#E3A73E,stroke-width:2px;
+  class A1,A2,A3,B1,B2,B3 ok;
+  class A4,SSO warn;
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> toutes les briques démarrent (contour vert) ; seul l'écran Consors bute sur la connexion SSO (contour orange). Les deux piles partagent les ports 8080 et 4200 : on lance l'une <em>ou</em> l'autre.</figcaption>
+  </figure>
+  <div class="kpi-row">
+    <div class="kpi"><div class="v">6 / 6</div><div class="l">dépôts clonés, <code>git status</code> propre</div></div>
+    <div class="kpi"><div class="v">19 OK</div><div class="l">contrôles <code>check-env.sh</code>, 0 à corriger (10/12)</div></div>
+    <div class="kpi"><div class="v">7 / 7</div><div class="l">briques démarrées ; 1 écran bloqué par le SSO</div></div>
+  </div>
+  <ul class="facts prose">
+    <li><span class="light l-ok">Installé</span> JDK 25 (Temurin), Maven 3.9.16, Node 24 (via fnm) et pnpm (via corepack) ; Docker Desktop démarré. Aucun dépôt n'a de <code>mvnw</code> : Maven est obligatoire.</li>
+    <li><span class="light l-ok">Proxi</span> <span class="b b-c">C</span> Base, API et écran « Tarification Proxi » tournent ; le tableau est vide tant qu'aucun import n'a été fait.<span class="src"><code>onboarding/screenshots/proxi-local-ecran-matrice.jpg</code></span></li>
+    <li><span class="light l-warn">Consors</span> <span class="b b-c">C</span> Base, mcp-core et BFF répondent ; l'écran renvoie vers le SSO Carrefour, qui refuse le client factice. Le BFF ne démarre qu'avec ses 7 variables renseignées (valeurs factices en local).<span class="src"><code>consors-backend/src/main/resources/application.yml:17-18,61,68-71</code></span></li>
+    <li><span class="light l-warn">VPN</span> Le VPN Carrefour inspecte le HTTPS : Java et Node doivent lire le magasin de certificats Windows (<code>-Djavax.net.ssl.trustStoreType=Windows-ROOT</code>, <code>--use-system-ca</code>), déjà réglé dans les scripts.</li>
+    <li><span class="light l-bad">Accès</span> Client SSO local + rôle <code>fr_consors</code>, Vault <code>kv-mcp</code> (API Media), projet GCP de Proxi et accord pour lire Darwin.</li>
+  </ul>
+<pre><code># vérifier le poste (lecture seule)
+bash onboarding/check-env.sh
+# lancer une pile, brique par brique, avec health checks
+bash onboarding/start-local.sh db        # les deux bases
+bash onboarding/start-local.sh consors   # 5432 → 8081 → 8080 → 4200
+bash onboarding/start-local.sh proxi     # 5435 → 8080 → 4200
+bash onboarding/start-local.sh status
+bash onboarding/start-local.sh stop</code></pre>
+  <div class="clair"><span class="clair-t">Attention</span><p>Par défaut, mcp-core lance 8 imports planifiés et Proxi un import à 7 h : en local, ils liraient Darwin (production) et mcp-core publierait vers le projet de dev. Les fichiers <code>env/*.env</code> les coupent.</p></div>
+  <p class="prose">Le détail (versions, sources, installation, variables, accès) est dans <a href="ENV-SETUP.md">ENV-SETUP.md</a>.</p>
+</section>
+
+<section class="doc" id="t-sante" data-toc="Qualité et santé">
+  <h2>Qualité et santé, dépôt par dépôt</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Dépôt</th><th>Tests</th><th>CI</th><th>Dépendances</th><th>Dette</th><th>Sécurité</th></tr></thead>
+    <tbody>
+      <tr><td><code>mcp-core</code></td>
+        <td><span class="light l-ok">Solide</span><span class="src">360 tests, 46 IT Testcontainers, ArchUnit, Karate</span></td>
+        <td><span class="light l-warn">Sonar non bloquant</span><span class="src">dev + recette automatiques</span></td>
+        <td><span class="light l-ok">Renovate actif</span><span class="src">agent OpenTelemetry binaire hors suivi</span></td>
+        <td><span class="light l-warn">Modérée</span><span class="src">9 TODO, code mort, application → infrastructure</span></td>
+        <td><span class="light l-bad">À traiter</span><span class="src">X-Banner dans le SQL BigQuery, actuator public, webhook dans l'historique</span></td></tr>
+      <tr><td><code>consors-backend</code></td>
+        <td><span class="light l-warn">Partiels</span><span class="src">152 tests centrés alertes, 2 tests 403</span></td>
+        <td><span class="light l-warn">Sonar non bloquant</span><span class="src">tags Karate en placeholder</span></td>
+        <td><span class="light l-ok">Renovate actif</span></td>
+        <td><span class="light l-warn">Modérée</span><span class="src">règles dupliquées, pas de timeout HTTP</span></td>
+        <td><span class="light l-bad">À traiter</span><span class="src">viewer peut supprimer, secret OIDC via Swagger public, jetons dans l'URL</span></td></tr>
+      <tr><td><code>consors-frontend</code></td>
+        <td><span class="light l-ok">Bons e2e</span><span class="src">146 Playwright ; 48 Vitest hors CI</span></td>
+        <td><span class="light l-ok">dev + recette</span></td>
+        <td><span class="light l-ok">Angular 22, Renovate</span></td>
+        <td><span class="light l-warn">Migration en cours</span><span class="src">PrimeNG vers Marcel : 60 fichiers</span></td>
+        <td><span class="light l-bad">À traiter</span><span class="src">clé MapTiler en clair, XSS possible, JWT en console</span></td></tr>
+      <tr><td><code>mcp-proxi-backend</code></td>
+        <td><span class="light l-ok">Bons</span><span class="src">286 tests, 16 IT ; couverture inconnue</span></td>
+        <td><span class="light l-bad">Incomplète</span><span class="src">déploiement commenté, Sonar coupé, main en retard</span></td>
+        <td><span class="light l-warn">Renovate coupé</span></td>
+        <td><span class="light l-warn">Notable</span><span class="src">classes > 300 lignes, N+1, import en mémoire</span></td>
+        <td><span class="light l-bad">Aucune auth</span><span class="src">imports et paramétrage ouverts</span></td></tr>
+      <tr><td><code>mcp-proxi-frontend</code></td>
+        <td><span class="light l-warn">e2e seuls</span><span class="src">49 Playwright, aucun unitaire</span></td>
+        <td><span class="light l-bad">Contrôles coupés</span><span class="src">lint, tests, Sonar en <code>when: never</code></span></td>
+        <td><span class="light l-warn">Renovate coupé</span></td>
+        <td><span class="light l-warn">Modérée</span><span class="src">marges recalculées côté front, région et enseigne en dur</span></td>
+        <td><span class="light l-warn">Faible</span><span class="src">pas de garde de route, jetons en localStorage</span></td></tr>
+      <tr><td><code>mcp-proxi-workspace</code></td>
+        <td colspan="3"><span class="light l-warn">Specs en décalage</span><span class="src">change terminé non archivé, 5 changes sur branches non fusionnées</span></td>
+        <td colspan="2"><span class="light l-warn">Concentration</span><span class="src">harness IA porté par une personne</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Feux : vert = sain, orange = à surveiller, rouge = à traiter en priorité. Chaque feu s'appuie sur la fiche du dépôt (lien dans la cartographie).</p>
+  <h3>Secrets repérés (valeurs non recopiées)</h3>
+  <ul class="facts prose">
+    <li><span class="b b-c">C</span> Clé d'API MapTiler en clair.<span class="src"><code>consors-frontend/src/app/modules/pilotage/component/pilotage-map/pilotage-map.component.ts:11</code></span></li>
+    <li><span class="b b-c">C</span> URL de webhook Google Chat dans l'historique Git (commits <code>ede1165</code>, <code>10e7502</code>), retirée depuis : rotation à confirmer.</li>
+    <li><span class="b b-h">H</span> Secret client OIDC exposé par la config Swagger UI publique.<span class="src"><code>consors-backend/src/main/resources/application.yml:93-94</code></span></li>
+  </ul>
+</section>
+
+<section class="doc" id="t-pilotage" data-toc="Pilotage Tech Lead">
+  <h2>Pilotage Tech Lead</h2>
+
+  <h3>Zones de contribution (6 derniers mois)</h3>
+  <p class="prose muted">Où chacun a travaillé récemment, pour savoir à qui poser quelle question. Ce n'est <strong>pas</strong> un classement : un commit ne mesure ni la difficulté ni la qualité.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Dépôt</th><th>David Smia</th><th>Jamal El Bouroumi</th><th>Yassin Hamdoun</th><th>Yoan Hoareau</th><th>Renovate (robot)</th></tr></thead>
+    <tbody>
+      <tr><td><code>mcp-core</code></td><td>régulier<span class="src">alertes, simulation, diagnostic, harness</span></td><td>régulier<span class="src">requêtes Darwin, prix, pilotage, jobs</span></td><td>—</td><td>ponctuel<span class="src">CI</span></td><td>soutenu</td></tr>
+      <tr><td><code>consors-backend</code></td><td>régulier<span class="src">simulations, diagnostic, CI</span></td><td>régulier<span class="src">alertes, exceptions, marges</span></td><td>ponctuel<span class="src">arbres de paramètres</span></td><td>—</td><td>soutenu</td></tr>
+      <tr><td><code>consors-frontend</code></td><td>régulier<span class="src">simulations, Angular 22</span></td><td>régulier<span class="src">pilotage, alertes, Marcel</span></td><td>ponctuel<span class="src">marges, filtres</span></td><td>—</td><td>régulier</td></tr>
+      <tr><td><code>mcp-proxi-backend</code></td><td>soutenu<span class="src">moteur de règles, Darwin, POC</span></td><td>ponctuel<span class="src">imports stock/promo, PANN BCP</span></td><td>ponctuel<span class="src">stocks, promotions</span></td><td>—</td><td>ponctuel</td></tr>
+      <tr><td><code>mcp-proxi-frontend</code></td><td>soutenu<span class="src">quasi tout le front</span></td><td>—</td><td>ponctuel</td><td>—</td><td>ponctuel</td></tr>
+      <tr><td><code>mcp-proxi-workspace</code></td><td>régulier<span class="src">harness, specs</span></td><td>ponctuel</td><td>ponctuel</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Échelle : soutenu ≥ 30 commits, régulier 10 à 29, ponctuel 1 à 9 (hors fusions, toutes branches, alias regroupés <span class="b b-h">H</span>). Source : <code>git log --since="6 months ago"</code>.</p>
+
+  <h3>Risques techniques (impact × probabilité)</h3>
+  <div class="table-wrap" style="border:0"><div class="risk-grid" role="table" aria-label="Matrice des risques">
+    <div class="ax"></div><div class="ax">Probabilité faible</div><div class="ax">Probabilité moyenne</div><div class="ax">Probabilité forte</div>
+    <div class="ax">Impact fort</div>
+    <div class="cell z2"><span>Contrôle de variation en « fail-open » : un prix aberrant passe</span></div>
+    <div class="cell z3"><span>Recalcul multi-bannière cassé</span><span>X-Banner injecté dans le SQL BigQuery</span><span>API Proxi sans authentification</span></div>
+    <div class="cell z3"><span>Deux moteurs, deux formules du prix de cession : divergence à la fusion</span><span>Crons locaux qui lisent Darwin prod</span></div>
+    <div class="ax">Impact moyen</div>
+    <div class="cell"><span>Verrous ShedLock trop courts</span></div>
+    <div class="cell z2"><span>Imports CSV non atomiques</span><span>Import Proxi en mémoire (~50 000 produits)</span></div>
+    <div class="cell z3"><span>Secrets exposés (MapTiler, webhook, OIDC)</span><span>Savoir concentré sur une personne</span></div>
+    <div class="ax">Impact faible</div>
+    <div class="cell"><span>Ports locaux en conflit</span></div>
+    <div class="cell"><span>Versions divergentes (Boot 4.0 / 4.1, Angular 21 / 22)</span></div>
+    <div class="cell z2"><span>Docs obsolètes (README Java 21)</span></div>
+  </div></div>
+
+  <h3>Décisions d'architecture à prendre</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Décision</th><th>Options</th><th>Pourquoi maintenant</th></tr></thead>
+    <tbody>
+      <tr><td>Trajectoire de fusion Proxi + tarification</td><td>Proxi devient une bannière de mcp-core · moteur commun extrait · coexistence avec contrat d'API</td><td>Deux formules du PC coexistent déjà</td></tr>
+      <tr><td>Modèle d'autorisation</td><td>Bannière liée au JWT · auth OIDC sur Proxi · rôles par bannière</td><td>Isolation non garantie, Proxi ouvert</td></tr>
+      <tr><td>Source de vérité des règles de prix</td><td>Tout dans le moteur · tolérer des recalculs d'affichage</td><td>Règles dupliquées dans le BFF et le front Proxi</td></tr>
+      <tr><td>Identité GCP des développeurs</td><td>Clé partagée · ADC personnel · comptes nominatifs en lecture</td><td>Accès production via une clé partagée</td></tr>
+      <tr><td>Chemin de Proxi vers la recette et la prod</td><td><code>proxi-cd</code> dédié · intégration à <code>consors-cd</code></td><td>Aucun déploiement Proxi aujourd'hui</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Quick wins</h3>
+  <ul class="facts prose">
+    <li>Couper les crons dans <code>application-dev.yml</code> (mcp-core) et Proxi : protège la prod depuis les postes.</li>
+    <li>Faire tourner ou restreindre la clé MapTiler ; confirmer la rotation du webhook Google Chat.</li>
+    <li>Retirer le secret client de la config Swagger UI ; supprimer le <code>console.log</code> du JWT.</li>
+    <li>Valider <code>X-Banner</code> contre l'enum dans <code>BannerFilter</code> (400 si inconnu).</li>
+    <li>Corriger la règle DELETE des simulations (consors-backend) : réservée à admin et editor.</li>
+    <li>Ajouter <code>mvnw</code> aux trois backends ; mettre à jour les README (Java 25, <code>OPTIPRICE_GCP_PROJECT</code>).</li>
+    <li>Réactiver lint, tests et Sonar dans la CI de mcp-proxi-frontend, Sonar dans mcp-proxi-backend.</li>
+    <li>Archiver les changes OpenSpec terminés ; ajouter un <code>.mailmap</code> (alias Git).</li>
+  </ul>
+
+  <h3>Plan 30 / 60 / 90 jours</h3>
+  <ol class="timeline">
+    <li><h4>J+30 · comprendre et sécuriser</h4><ul>
+      <li>Poste opérationnel, deux piles lancées en local</li>
+      <li>Accès : <code>consors-cd</code>, Vault, SSO, projet GCP Proxi</li>
+      <li>Un tête-à-tête par personne de l'équipe ; rejouer un change OpenSpec avec chacun</li>
+      <li>Quick wins sécurité livrés</li>
+      <li>Definition of Done adoptée</li></ul></li>
+    <li><h4>J+60 · fiabiliser</h4><ul>
+      <li>Auth sur Proxi, bannière liée au JWT</li>
+      <li>CI Proxi complète, couverture mesurée dans Sonar</li>
+      <li>Test du recalcul multi-bannière, correction</li>
+      <li>ADR de fusion rédigée et discutée</li>
+      <li>Binômes sur le harness IA</li></ul></li>
+    <li><h4>J+90 · préparer la fusion</h4><ul>
+      <li>ADR décidée, contrat d'API commun</li>
+      <li>Proxi en recette</li>
+      <li>Règles de prix centralisées</li>
+      <li>Tableaux de bord OpenTelemetry</li>
+      <li>Plan de passage en production</li></ul></li>
+  </ol>
+
+  <h3>Rituels proposés</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Rituel</th><th>Rythme</th><th>But</th></tr></thead>
+    <tbody>
+      <tr><td>Revue de spec OpenSpec</td><td>hebdo, 30 min</td><td>Valider proposal et design <em>avant</em> le code, avec le ticket AMON</td></tr>
+      <tr><td>Revue de code</td><td>à chaque MR</td><td>Un relecteur humain minimum, y compris pour le code généré par agent ; checklist bannière, auth, secrets</td></tr>
+      <tr><td>Démo métier</td><td>toutes les 2 semaines</td><td>Montrer aux analystes prix et gestionnaires Consors, recueillir les écarts</td></tr>
+      <tr><td>Point harness IA</td><td>mensuel</td><td>Policies, skills, <code>doctor.mjs</code>, partage des bonnes pratiques</td></tr>
+      <tr><td>Revue des risques</td><td>mensuel</td><td>Mettre à jour la matrice ci-dessus</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Definition of Done</h3>
+  <ul class="facts prose">
+    <li>Spec OpenSpec à jour et change archivé, ticket AMON cité.</li>
+    <li>Tests unitaires et d'intégration verts ; un test 403 par endpoint protégé.</li>
+    <li>Sonar sans nouvelle vulnérabilité ; couverture du nouveau code au seuil convenu.</li>
+    <li>Aucun secret ni jeton dans le code, les logs ou la console.</li>
+    <li>Bannière ou région contrôlée côté serveur.</li>
+    <li>README et <code>ENV-SETUP</code> mis à jour si la configuration change.</li>
+    <li>Déployé en dev, tests Karate / Playwright verts.</li>
+    <li>Relu par un humain, y compris le code produit par un agent.</li>
+  </ul>
+</section>
+
+<section class="doc" id="t-questions" data-toc="Questions ouvertes">
+  <h2>Questions ouvertes à poser à l'équipe</h2>
+  <p><button class="btn" type="button" data-copy-all="q-tech">Copier toutes les questions</button></p>
+  <ol class="qlist" id="q-tech">
+    <li><span><span class="q-text">Quel développement du sigle MCP est officiel : Moteur Central Prix, Module de calcul des prix de cession ou Margin Calculation Platform ?</span><span class="who">Jamal, David</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Comment la fusion Proxi + tarification est-elle envisagée : Proxi comme nouvelle bannière de mcp-core, ou rapprochement des deux moteurs ?</span><span class="who">PO, David</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Qui contrôle le droit d'un utilisateur sur une bannière (HYPER / MARKET) ? Est-ce voulu que tous les rôles Consors voient les deux ?</span><span class="who">Jamal</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">L'API mcp-proxi-backend n'a pas d'authentification : est-elle protégée par le réseau, et comment le front Proxi obtient-il son jeton ?</span><span class="who">David</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Où est déployé Proxi ? Le dépôt proxi-cd existe-t-il ?</span><span class="who">David</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Peux-tu me donner l'accès Reporter à agilefabric/france/mcp/infra/consors-cd, et me montrer comment on passe en production ?</span><span class="who">Jamal</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Les crons de mcp-core et de Proxi tournent-ils sur vos postes en local ? Faut-il les couper dans le profil dev ?</span><span class="who">Jamal</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Le webhook Google Chat présent dans l'historique Git a-t-il été régénéré ? Et la clé MapTiler est-elle restreinte par domaine ?</span><span class="who">Jamal, David</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Quelle valeur de GOOGLE_CLOUD_PROJECT et de DARWIN_GCP_PROJECT utiliser pour lancer Proxi en local ? Et MCP_DATASET_NAME ?</span><span class="who">Jamal</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Peut-on créer un client OIDC de préprod pour http://localhost:4200/authorize et m'attribuer le rôle consors_viewer ?</span><span class="who">Jamal</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Qui détient la clé du compte de service de dev, quand a-t-elle été tournée, et peut-on passer à gcloud auth application-default login ?</span><span class="who">Jamal, équipe plateforme</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Quelle est la couverture de tests actuelle dans Sonar, et pourquoi les contrôles lint/test/Sonar sont-ils coupés dans la CI de mcp-proxi-frontend ?</span><span class="who">David</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Le recalcul asynchrone de tous les prix (RefreshAllTransferPrice) fonctionne-t-il en dev pour MARKET ?</span><span class="who">Jamal</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Les fixtures de test de consors-backend (EAN, GLN, marges) viennent-elles de données réelles ?</span><span class="who">Jamal</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Comment relisez-vous le code produit par les agents gemini-cli (changesets signés gemini-cli) ?</span><span class="who">équipe</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+  </ol>
+</section>
+
+<section class="doc" id="t-glossaire" data-toc="Glossaire technique">
+  <h2>Glossaire technique</h2>
+  <div class="gl-search"><label class="small muted" for="gl-t">Chercher</label><input id="gl-t" type="search" placeholder="ex. bannière, SCD2, BFF" data-gl-input="gl-t-list" autocomplete="off"><span class="gl-count small muted"></span></div>
+  <div>
+  <dl class="gl-list" id="gl-t-list">
+    <div class="gl-item"><dt>MCP (ici)</dt><dd>Sigle maison pour les moteurs de prix : Moteur Central Prix, Module de calcul des prix de cession, Margin Calculation Platform.</dd><dd class="ana">À ne pas confondre avec Model Context Protocol, le protocole des agents IA.</dd></div>
+    <div class="gl-item"><dt>Model Context Protocol</dt><dd>Protocole qui permet à un agent IA d'appeler des outils. Utilisé ici seulement par CodeGraph, pour les développeurs.</dd><dd class="ana">La prise USB des IA : n'importe quel outil compatible se branche.</dd></div>
+    <div class="gl-item"><dt>Bannière</dt><dd>Enseigne (HYPER, MARKET) qui sert de « tenant » chez Consors : un schéma de base par bannière.</dd><dd class="ana">Comme deux boutiques dans un même centre commercial.</dd></div>
+    <div class="gl-item"><dt>X-Banner</dt><dd>En-tête HTTP qui indique la bannière visée par chaque requête.</dd></div>
+    <div class="gl-item"><dt>Tenant</dt><dd>Client isolé d'une plateforme partagée. Le mot n'apparaît pas dans le code ; l'équivalent est la bannière.</dd></div>
+    <div class="gl-item"><dt>BFF</dt><dd>Backend For Frontend : serveur dédié à un seul écran, qui relaie vers le moteur.</dd><dd class="ana">Le serveur du restaurant qui prend la commande en salle et la porte en cuisine.</dd></div>
+    <div class="gl-item"><dt>Architecture hexagonale</dt><dd>Le métier au centre, la technique (base, web, BigQuery) branchée autour par des adaptateurs.</dd><dd class="ana">Une multiprise : on change l'appareil sans refaire le mur.</dd></div>
+    <div class="gl-item"><dt>SCD2</dt><dd>Historique par lignes datées : on ferme l'ancienne ligne et on en ajoute une, au lieu de modifier.</dd></div>
+    <div class="gl-item"><dt>Liquibase</dt><dd>Outil qui versionne les changements de schéma de base, comme Git pour les tables.</dd></div>
+    <div class="gl-item"><dt>ShedLock</dt><dd>Verrou qui empêche un job planifié de tourner deux fois en même temps sur plusieurs serveurs.</dd></div>
+    <div class="gl-item"><dt>Hikari</dt><dd>Réserve de connexions à la base ; mcp-core en a une par bannière.</dd></div>
+    <div class="gl-item"><dt>ThreadLocal</dt><dd>Variable propre à un fil d'exécution ; mcp-core y garde la bannière de la requête.</dd></div>
+    <div class="gl-item"><dt>Testcontainers</dt><dd>Bibliothèque qui démarre de vraies bases jetables dans Docker pendant les tests.</dd></div>
+    <div class="gl-item"><dt>WireMock</dt><dd>Faux serveur HTTP qui imite mcp-core dans les tests du BFF.</dd><dd class="ana">Le mannequin des crash-tests.</dd></div>
+    <div class="gl-item"><dt>ArchUnit</dt><dd>Tests qui vérifient les règles d'architecture (qui a le droit d'importer quoi).</dd></div>
+    <div class="gl-item"><dt>Playwright, Vitest, Karate</dt><dd>Tests de bout en bout dans un navigateur, tests unitaires front, tests d'API après déploiement.</dd></div>
+    <div class="gl-item"><dt>OpenSpec</dt><dd>Méthode où l'on écrit la spécification (specs, changes) avant le code ; un change passe par propose, apply, archive.</dd><dd class="ana">Le plan d'architecte, signé avant de poser la première brique.</dd></div>
+    <div class="gl-item"><dt>Harness IA</dt><dd>L'outillage des agents de développement : gemini-cli, policies, skills, hooks, CodeGraph.</dd><dd class="ana">Le harnais d'un cheval : il guide et il retient.</dd></div>
+    <div class="gl-item"><dt>gemini-cli</dt><dd>Agent de développement en ligne de commande utilisé par l'équipe.</dd><dd class="ana">Un collègue très rapide, qui attend ton feu vert pour les gestes importants.</dd></div>
+    <div class="gl-item"><dt>CodeGraph</dt><dd>Index du code interrogeable par un agent (serveur MCP local).</dd><dd class="ana">Le plan du métro du code : on voit les correspondances sans parcourir chaque tunnel.</dd></div>
+    <div class="gl-item"><dt>SSO, OIDC</dt><dd>Connexion unique Carrefour ; OIDC est le protocole utilisé.</dd><dd class="ana">Le badge d'entreprise qui ouvre toutes les portes.</dd></div>
+    <div class="gl-item"><dt>JWT</dt><dd>Jeton signé qui prouve qui tu es et tes rôles (claim <code>fr_consors</code>).</dd></div>
+    <div class="gl-item"><dt>Actuator</dt><dd>Points de supervision Spring (<code>/actuator/health</code>, métriques).</dd></div>
+    <div class="gl-item"><dt>OpenTelemetry</dt><dd>Standard de traces et métriques ; un agent est embarqué dans les images.</dd></div>
+    <div class="gl-item"><dt>Vault</dt><dd>Coffre-fort à secrets de la plateforme agilefabric (secret <code>kv-mcp</code>).</dd></div>
+    <div class="gl-item"><dt>Artifactory</dt><dd>Registre interne Carrefour des paquets npm et des images Docker, joignable avec le VPN.</dd></div>
+    <div class="gl-item"><dt>OneCaaS</dt><dd>Plateforme de conteneurs de Carrefour où tourne l'environnement de dev.</dd></div>
+    <div class="gl-item"><dt>GitOps, consors-cd</dt><dd>Déployer en modifiant un dépôt Git dédié ; <code>consors-cd</code> est ce dépôt pour Consors.</dd></div>
+    <div class="gl-item"><dt>Renovate</dt><dd>Robot qui propose les montées de version des dépendances.</dd></div>
+    <div class="gl-item"><dt>Agent IA</dt><dd>Programme qui s'appuie sur un modèle de langage pour enchaîner seul des actions (lire, modifier, lancer une commande) jusqu'à un but.</dd><dd class="ana">Un stagiaire autonome : tu donnes l'objectif, il enchaîne les étapes.</dd></div>
+    <div class="gl-item"><dt>LLM (modèle de langage)</dt><dd>Le « cerveau » statistique derrière Gemini : il prédit la suite la plus probable d'un texte, code compris.</dd><dd class="ana">Une saisie semi-automatique devenue très, très forte.</dd></div>
+    <div class="gl-item"><dt>Orchestrateur</dt><dd>La session Gemini que tu lances : elle découpe le travail et le délègue aux sous-agents, sans coder elle-même.</dd><dd class="ana">Le chef de chantier, qui ne tient pas la truelle.</dd></div>
+    <div class="gl-item"><dt>Sous-agent</dt><dd>Un Gemini spécialisé (backend-dev, reviewer…) avec sa consigne, ses outils autorisés et un nombre de tours maximum.</dd><dd class="ana">L'artisan appelé pour une tâche précise.</dd></div>
+    <div class="gl-item"><dt>Tour (turn)</dt><dd>Un aller-retour de l'agent : réfléchir, agir, lire le résultat. max_turns plafonne ce nombre.</dd><dd class="ana">Un forfait d'heures.</dd></div>
+    <div class="gl-item"><dt>Skill</dt><dd>Fiche de méthode (SKILL.md) que Gemini charge seulement quand le sujet s'y prête. Elle ne se tape pas comme une commande.</dd><dd class="ana">La fiche recette sortie du classeur au bon moment.</dd></div>
+    <div class="gl-item"><dt>Commande personnalisée</dt><dd>Raccourci (/opsx:propose, /consors:review) qui envoie une longue consigne déjà écrite par l'équipe.</dd><dd class="ana">Le bouton « programme coton » d'une machine à laver.</dd></div>
+    <div class="gl-item"><dt>Policy</dt><dd>Règle .toml qui autorise, refuse ou fait confirmer chaque action de l'IA, avec une priorité.</dd><dd class="ana">Le règlement intérieur.</dd></div>
+    <div class="gl-item"><dt>Hook</dt><dd>Script lancé automatiquement au démarrage, avant ou après une action ; il peut bloquer, informer ou notifier.</dd><dd class="ana">Le portique de sécurité.</dd></div>
+    <div class="gl-item"><dt>Contexte (fenêtre de contexte)</dt><dd>Tout ce que l'IA a sous les yeux à un instant donné ; sa taille est limitée.</dd><dd class="ana">Le plan de travail d'un cuisinier.</dd></div>
+    <div class="gl-item"><dt>.geminiignore</dt><dd>Liste des fichiers que l'IA n'a pas le droit de lire.</dd><dd class="ana">Les pièces fermées à clé.</dd></div>
+    <div class="gl-item"><dt>Mode d'approbation</dt><dd>Niveau d'autonomie de Gemini : default (demande tout), auto_edit (modifie sans demander, confirme les commandes).</dd><dd class="ana">Laisser toutes les clés, ou seulement celle du garage.</dd></div>
+    <div class="gl-item"><dt>Checkpointing, /restore</dt><dd>Copie des fichiers avant chaque modification de l'IA ; /restore revient en arrière.</dd><dd class="ana">Un Ctrl+Z géant.</dd></div>
+    <div class="gl-item"><dt>Change OpenSpec</dt><dd>Dossier openspec/changes/&lt;id&gt;/ : proposition, delta de specs, design et tâches d'une évolution.</dd><dd class="ana">Un dossier de permis de construire.</dd></div>
+    <div class="gl-item"><dt>BigQuery</dt><dd>Entrepôt de données SQL de Google, où vivent Darwin et Optiprice.</dd></div>
+    <div class="gl-item"><dt>Darwin</dt><dd>Datalake Carrefour en production : produits, prix, stocks, promotions.</dd></div>
+    <div class="gl-item"><dt>Optiprice</dt><dd>Source de prix de vente optimisés, lue par mcp-core.</dd></div>
+    <div class="gl-item"><dt>Pub/Sub, GCS</dt><dd>Messagerie et stockage de fichiers de Google Cloud, utilisés pour publier les prix de cession.</dd></div>
+    <div class="gl-item"><dt>Phénix</dt><dd>Système aval qui consomme les prix de cession publiés.</dd></div>
+    <div class="gl-item"><dt>ADC</dt><dd>Application Default Credentials : ton identité Google personnelle utilisée par le code, à la place d'une clé partagée.</dd></div>
+    <div class="gl-item"><dt>N+1</dt><dd>Une requête SQL par élément au lieu d'une seule requête groupée : lent à grande échelle.</dd></div>
+    <div class="gl-item"><dt>Marcel</dt><dd>Design system (bibliothèque de composants) de Carrefour, qui remplace PrimeNG.</dd></div>
+  </dl>
+  <p class="gl-empty">Aucun terme ne correspond. Essaie un mot plus court.</p>
+  </div>
+</section>
+
+</main>
+</div>
+<script type="module">
+// Onboarding Carrefour MCP · script commun (module ES, inliné par build.mjs)
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+
+const KEY = 'mcp-onboarding-theme';
+const root = document.documentElement;
+const cssVar = (n) => getComputedStyle(root).getPropertyValue(n).trim();
+
+/* ---------- Mermaid ---------- */
+const diagrams = [...document.querySelectorAll('.mermaid')];
+diagrams.forEach((d) => {
+  const s = d.querySelector('script[type="text/x-mermaid"]');
+  d.dataset.src = (s ? s.textContent : d.textContent).trim();
+});
+
+function mermaidConfig() {
+  const dark = root.dataset.theme !== 'light';
+  return {
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme: 'base',
+    fontFamily: '"Atkinson Hyperlegible", "Segoe UI", sans-serif',
+    themeVariables: {
+      darkMode: dark,
+      fontSize: '15px',
+      background: cssVar('--surface'),
+      primaryColor: cssVar('--surface-2'),
+      primaryTextColor: cssVar('--text'),
+      primaryBorderColor: cssVar('--muted'),
+      secondaryColor: cssVar('--surface'),
+      tertiaryColor: cssVar('--surface'),
+      lineColor: cssVar('--muted'),
+      textColor: cssVar('--text'),
+      mainBkg: cssVar('--surface-2'),
+      nodeBorder: cssVar('--muted'),
+      clusterBkg: cssVar('--surface'),
+      clusterBorder: cssVar('--line'),
+      edgeLabelBackground: cssVar('--surface'),
+      titleColor: cssVar('--text'),
+      actorBkg: cssVar('--surface-2'),
+      actorBorder: cssVar('--muted'),
+      actorTextColor: cssVar('--text'),
+      actorLineColor: cssVar('--line'),
+      signalColor: cssVar('--text'),
+      signalTextColor: cssVar('--text'),
+      labelBoxBkgColor: cssVar('--surface-2'),
+      labelBoxBorderColor: cssVar('--muted'),
+      labelTextColor: cssVar('--text'),
+      loopTextColor: cssVar('--text'),
+      noteBkgColor: cssVar('--tag'),
+      noteTextColor: '#1A1400',
+      noteBorderColor: cssVar('--tag'),
+      sequenceNumberColor: dark ? '#0E1A2B' : '#FFFFFF',
+    },
+    flowchart: { htmlLabels: true, curve: 'basis', padding: 12 },
+    sequence: { mirrorActors: false, showSequenceNumbers: false, useMaxWidth: true },
+  };
+}
+
+/* Un schéma trop large ne descend pas sous 72 % de sa taille réelle :
+   au-delà, il défile horizontalement plutôt que de rendre le texte illisible. */
+function fitDiagram(d) {
+  const svg = d.querySelector('svg');
+  const vb = svg && svg.viewBox && svg.viewBox.baseVal;
+  if (!vb || !vb.width) return;
+  const min = Math.round(vb.width * 0.72);
+  svg.style.minWidth = min + 'px';
+  d.style.minWidth = min + 'px';
+}
+
+let renderRun = 0;
+async function renderDiagrams() {
+  const run = ++renderRun;
+  mermaid.initialize(mermaidConfig());
+  for (const [i, d] of diagrams.entries()) {
+    if (run !== renderRun) return;
+    try {
+      const { svg } = await mermaid.render(`mmd-${run}-${i}`, d.dataset.src);
+      d.innerHTML = svg;
+      d.dataset.done = 'ok';
+      fitDiagram(d);
+    } catch (e) {
+      d.innerHTML = '';
+      const p = document.createElement('p');
+      p.className = 'muted';
+      p.textContent = 'Schéma non rendu : ' + (e && e.message ? e.message : e);
+      d.append(p);
+      d.dataset.done = 'error';
+      console.error('Mermaid', d.closest('figure')?.id || i, e);
+    }
+  }
+}
+
+/* ---------- Thème ---------- */
+function applyTheme(t) {
+  root.dataset.theme = t;
+  try { localStorage.setItem(KEY, t); } catch (e) { /* fichier local sans stockage */ }
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+    b.textContent = t === 'dark' ? 'Thème clair' : 'Thème sombre';
+    b.setAttribute('aria-pressed', String(t === 'light'));
+  });
+}
+document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
+  b.addEventListener('click', () => { applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light'); renderDiagrams(); }));
+applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
+
+/* ---------- Sommaire collant ---------- */
+const toc = document.querySelector('.toc');
+const links = [...document.querySelectorAll('.toc nav a')];
+document.querySelector('.menu-btn')?.addEventListener('click', (e) => {
+  const open = toc.classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded', String(open));
+});
+links.forEach((a) => a.addEventListener('click', () => toc.classList.remove('open')));
+if ('IntersectionObserver' in window) {
+  const byId = new Map(links.map((a) => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) {
+        links.forEach((a) => a.classList.remove('active'));
+        byId.get(en.target.id)?.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('section.doc[id]').forEach((s) => io.observe(s));
+}
+
+/* ---------- Glossaire ---------- */
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+document.querySelectorAll('[data-gl-input]').forEach((input) => {
+  const box = document.getElementById(input.dataset.glInput);
+  const items = [...box.querySelectorAll('.gl-item')];
+  const empty = box.parentElement.querySelector('.gl-empty');
+  const count = input.parentElement.querySelector('.gl-count');
+  const update = () => {
+    const q = norm(input.value.trim());
+    let n = 0;
+    items.forEach((it) => { const hit = !q || norm(it.textContent).includes(q); it.hidden = !hit; if (hit) n++; });
+    if (empty) empty.style.display = n ? 'none' : 'block';
+    if (count) count.textContent = `${n} terme${n > 1 ? 's' : ''}`;
+  };
+  input.addEventListener('input', update);
+  update();
+});
+
+/* ---------- Copier ---------- */
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.append(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  }
+}
+function flash(btn, ok) {
+  const label = btn.textContent;
+  btn.textContent = ok ? 'Copié' : 'Copie impossible';
+  btn.classList.toggle('copy-ok', ok);
+  setTimeout(() => { btn.textContent = label; btn.classList.remove('copy-ok'); }, 1600);
+}
+document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+  const el = btn.closest('li')?.querySelector('.q-text');
+  flash(btn, await copyText(el ? el.textContent.trim() : btn.dataset.copy));
+}));
+document.querySelectorAll('[data-copy-all]').forEach((btn) => btn.addEventListener('click', async () => {
+  const list = document.getElementById(btn.dataset.copyAll);
+  const text = [...list.querySelectorAll('.q-text')].map((q, i) => `${i + 1}. ${q.textContent.trim()}`).join('\n');
+  flash(btn, await copyText(text));
+}));
+
+/* ---------- Info-bulles des graphiques ---------- */
+const tt = document.createElement('div');
+tt.className = 'chart-tt'; tt.setAttribute('role', 'status');
+document.body.append(tt);
+const place = (x, y) => {
+  const w = tt.offsetWidth, h = tt.offsetHeight;
+  tt.style.left = Math.min(window.innerWidth - w - 8, x + 14) + 'px';
+  tt.style.top = Math.max(8, y - h - 12) + 'px';
+};
+document.querySelectorAll('[data-tt]').forEach((m) => {
+  m.addEventListener('pointerenter', (e) => { tt.textContent = m.dataset.tt; tt.classList.add('on'); place(e.clientX, e.clientY); });
+  m.addEventListener('pointermove', (e) => place(e.clientX, e.clientY));
+  m.addEventListener('pointerleave', () => tt.classList.remove('on'));
+  m.addEventListener('focus', () => { const r = m.getBoundingClientRect(); tt.textContent = m.dataset.tt; tt.classList.add('on'); place(r.left + r.width / 2, r.top); });
+  m.addEventListener('blur', () => tt.classList.remove('on'));
+});
+
+/* Lancement */
+if (document.fonts && document.fonts.ready) { document.fonts.ready.then(renderDiagrams); } else { renderDiagrams(); }
+
+</script>
+</body>
+</html>

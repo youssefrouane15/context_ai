@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Livrer une Jira</title>
+<meta name="claude:search" content="Guide pas à pas pour développer une user story Jira de bout en bout avec Gemini CLI, OpenSpec et les sous-agents du projet. Une ligne de onze stations montre qui agit à chaque étape, suivie des commandes à copier, d'une checklist de préparation du ticket, d'un comparatif entre dépôts et d'une antisèche. Fond bleu glace, encre marine, accents rose vif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work : guide de référence d'un tech lead, gardé ouvert pendant qu'il développe
+   IDEA un plan de ligne : la Jira passe de station en station, sur quatre voies (toi, Gemini, sous-agents, GitLab)
+   PICTURE la ligne entière, onze stations, les stations roses sont les tiennes
+   COLOUR glace #dff1f7, encre #06222e, bleu Gemini #0b6a86, rose #d4105c pour l'humain ; nuit #06222e
+   TYPE Space Grotesk 500/700 + Inter
+   LAYOUT titre et chiffres en haut, la ligne en pleine largeur dessous ; sous 1040px la ligne devient une liste verticale */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e3f3f8);--soft:light-dark(#35525e,#a6c7d3);--panel:light-dark(#ffffff,#0c3242);--rule:light-dark(#a7c9d5,#21506a);--you:light-dark(#d4105c,#ff5c9a);--onyou:light-dark(#ffffff,#06222e);--gem:light-dark(#0b6a86,#4fc0dd);--sub:light-dark(#3c5c6b,#a8c6d1);--git:light-dark(#b8481a,#ff8a50);--code:light-dark(#06222e,#021720);--codeink:#e3f3f8}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:700;max-width:17ch}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:700;margin-bottom:12px;max-width:30ch}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--gem);text-underline-offset:3px}
+code{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:.88em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.top{border-bottom:1px solid var(--rule)}
+.head{display:grid;gap:28px;align-items:end}
+@media(min-width:900px){.head{grid-template-columns:minmax(0,1fr) auto}}
+.lead{font-size:18px;margin-top:16px;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;border-left:3px solid var(--you);padding-left:20px}
+.figs b{display:block;font:700 clamp(34px,4vw,46px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.figs span{display:block;font-size:14px;color:var(--soft);max-width:13ch;margin-top:6px}
+.navrow{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.navrow a{text-decoration:none;border-bottom:2px solid var(--rule)}
+.navrow a:hover{border-color:var(--you)}
+.routewrap{container-type:inline-size}
+.fig{position:relative;height:440px;display:block}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.routelist{display:none;list-style:none;margin:0;padding:0 0 0 6px;position:relative}
+@container (max-width:1039px){.fig{display:none}.routelist{display:block}}
+.routelist::before{content:"";position:absolute;left:21px;top:14px;bottom:14px;width:3px;background:var(--ink);border-radius:2px}
+.routelist li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;padding:8px 0;position:relative}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 Inter,sans-serif;border:3px solid var(--lane);background:var(--panel);position:relative}
+.routelist li[data-lane=you] .dot{background:var(--you);color:var(--onyou)}
+.routelist strong{font-size:16px}
+.routelist .cmd{display:block;font-size:14px;color:var(--soft)}
+[data-lane=you]{--lane:var(--you)}
+[data-lane=gem]{--lane:var(--gem)}
+[data-lane=sub]{--lane:var(--sub)}
+[data-lane=git]{--lane:var(--git)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:99px;border:1.5px solid var(--lane);background:color-mix(in srgb,var(--lane) 14%,var(--panel));margin-left:6px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;color:var(--soft);align-items:center}
+.legend .chip{margin:0 4px 0 0}
+svg text{font-family:Inter,sans-serif;fill:var(--ink)}
+.ln-you{fill:color-mix(in srgb,var(--you) 9%,transparent)}
+.ln-gem{fill:color-mix(in srgb,var(--gem) 10%,transparent)}
+.ln-sub{fill:color-mix(in srgb,var(--sub) 10%,transparent)}
+.ln-git{fill:color-mix(in srgb,var(--git) 9%,transparent)}
+.route{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.stn{fill:var(--panel);stroke-width:3}
+.tok{fill:var(--you)}
+.ph{stroke:var(--soft);stroke-width:1.5}
+.b{display:inline-block;font:700 13px/1.3 Inter,sans-serif;padding:0 6px;border-radius:4px;border:1.5px solid;vertical-align:1px;white-space:nowrap}
+.bc{background:var(--gem);border-color:var(--gem);color:var(--bg)}
+.bh{border-color:var(--soft)}
+.bq{border-color:var(--you)}
+.src{display:block;font-size:13px;color:var(--soft);margin-top:6px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel);border:1px solid var(--rule)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-size:14px;color:var(--soft);font-weight:600;background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
+tbody th{color:var(--ink);font-size:15px;white-space:nowrap}
+.grid2{display:grid;gap:28px}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.check{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--rule)}
+.check li{border-bottom:1px solid var(--rule)}
+.check li:last-child{border-bottom:0}
+.check label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:10px 14px;cursor:pointer}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--you)}
+.check small{display:block;color:var(--soft);font-size:14px}
+.meter{display:flex;align-items:center;gap:14px;margin:0 0 12px;font-weight:600}
+.meter i{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;max-width:320px}
+.meter i b{display:block;height:100%;width:0;background:var(--you);transition:width .2s}
+.step{display:grid;gap:14px 32px;padding:26px 0;border-top:1px solid var(--rule)}
+@media(min-width:900px){.step{grid-template-columns:240px minmax(0,1fr)}}
+.step .who{display:flex;gap:12px;align-items:flex-start}
+.step .num{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 "Space Grotesk",sans-serif;border:3px solid var(--lane);background:var(--panel)}
+.step[data-lane=you] .num{background:var(--you);color:var(--onyou)}
+.step .who .chip{margin:6px 0 0}
+.cols{display:grid;gap:18px 28px}
+@media(min-width:1100px){.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.box{position:relative;margin:0 0 10px}
+pre{margin:0;background:var(--code);color:var(--codeink);padding:14px 16px;padding-right:86px;border-radius:8px;font:14px/1.6 "Cascadia Code",Consolas,ui-monospace,monospace;overflow-x:auto;white-space:pre}
+pre .c{color:#8fb7c6}
+.copy{position:absolute;top:8px;right:8px;font:600 13px/1 Inter,sans-serif;padding:7px 10px;border-radius:6px;border:1px solid #3d6b7e;background:#0d3a4c;color:#e3f3f8;cursor:pointer;min-height:32px}
+.copy:hover{background:#155069}
+.copy:focus-visible,.check input:focus-visible,a:focus-visible{outline:3px solid var(--you);outline-offset:2px}
+.tick{margin:0;padding-left:20px}
+.tick li{margin-bottom:6px}
+.stop{border-left:4px solid var(--you);background:color-mix(in srgb,var(--you) 8%,var(--panel));padding:10px 14px;margin-top:10px;max-width:70ch}
+.note{font-size:14px;color:var(--soft)}
+.traps{counter-reset:t;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+@media(min-width:900px){.traps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.traps li{background:var(--panel);border:1px solid var(--rule);padding:14px 16px}
+.traps h3{font-size:17px;margin-bottom:6px}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--soft)}
+footer ul{margin:8px 0 0;padding-left:18px;columns:2 280px;column-gap:32px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 8px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td,.stack tbody th{display:block;border:0;padding:4px 10px;white-space:normal}.stack td::before{content:attr(data-l);display:block;font-weight:600;color:var(--soft);font-size:13px}.stack tbody th{font-size:16px;padding-top:8px}.figs{gap:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.meter i b{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>Livrer une Jira de bout en bout avec le harness Gemini</h1>
+    <p class="lead">Une Jira devient un <strong>change OpenSpec</strong>. Gemini explore et valide l'US, propose les specs, puis ses sous-agents codent, vérifient et relisent. Toi, tu tiens les quatre points de contrôle : la Jira prête, la validation des specs, les branches, et le commit avec la MR.</p>
+   </div>
+   <div class="figs">
+    <div><b>11</b><span>stations, de la Jira à l'archive</span></div>
+    <div><b>4</b><span>stations qui t'appartiennent</span></div>
+    <div><b>0</b><span>commit fait par un agent</span></div>
+   </div>
+  </div>
+  <nav class="navrow" aria-label="Sommaire">
+   <a href="#hypotheses">Tes hypothèses</a><a href="#prete">Jira prête</a><a href="#parcours">Parcours Proxi</a><a href="#consors">Consors et mcp-core</a><a href="#gardefous">Garde-fous</a><a href="#pieges">Pièges</a><a href="#antiseche">Antisèche</a>
+  </nav>
+ </div>
+</header>
+
+<section class="band" aria-label="La ligne">
+ <div class="wrap routewrap">
+  <div class="fig" id="fig" role="img" aria-label="Ligne de onze stations réparties sur quatre voies : toi, Gemini, sous-agents, GitLab"></div>
+  <ol class="routelist" id="route">
+   <li data-lane="you" data-name="Préparer" data-cmd="Jira prête, assets rangés"><span class="dot">0</span><div><strong>Préparer</strong><span class="chip">Toi</span><span class="cmd">Jira prête, assets rangés</span></div></li>
+   <li data-lane="gem" data-name="Explorer" data-cmd="/opsx:explore + skill us-validator"><span class="dot">1</span><div><strong>Explorer</strong><span class="chip">Gemini</span><span class="cmd">/opsx:explore + skill us-validator</span></div></li>
+   <li data-lane="gem" data-name="Proposer" data-cmd="/opsx:propose &lt;change-id&gt;"><span class="dot">2</span><div><strong>Proposer</strong><span class="chip">Gemini</span><span class="cmd">/opsx:propose &lt;change-id&gt;</span></div></li>
+   <li data-lane="you" data-name="Valider" data-cmd="relecture, /opsx:update, MR des specs"><span class="dot">3</span><div><strong>Valider</strong><span class="chip">Toi</span><span class="cmd">relecture, /opsx:update, MR des specs</span></div></li>
+   <li data-lane="you" data-name="Brancher" data-cmd="git switch -c feat/&lt;change-id&gt;"><span class="dot">4</span><div><strong>Brancher</strong><span class="chip">Toi</span><span class="cmd">git switch -c feat/&lt;change-id&gt;</span></div></li>
+   <li data-lane="sub" data-name="Coder" data-cmd="/opsx:apply : backend-dev, frontend-dev"><span class="dot">5</span><div><strong>Coder</strong><span class="chip">Sous-agents</span><span class="cmd">/opsx:apply : backend-dev, frontend-dev</span></div></li>
+   <li data-lane="sub" data-name="Vérifier" data-cmd="mvn verify, pnpm run verify, couverture"><span class="dot">6</span><div><strong>Vérifier</strong><span class="chip">Sous-agents</span><span class="cmd">mvn verify, pnpm run verify, couverture</span></div></li>
+   <li data-lane="sub" data-name="Relire" data-cmd="agent reviewer, lecture seule"><span class="dot">7</span><div><strong>Relire</strong><span class="chip">Sous-agents</span><span class="cmd">agent reviewer, lecture seule</span></div></li>
+   <li data-lane="you" data-name="Commit et MR" data-cmd="git commit, git push -o merge_request.create"><span class="dot">8</span><div><strong>Commit et MR</strong><span class="chip">Toi</span><span class="cmd">git commit, git push -o merge_request.create</span></div></li>
+   <li data-lane="git" data-name="CI et merge" data-cmd="pipeline vert, revue, merge"><span class="dot">9</span><div><strong>CI et merge</strong><span class="chip">GitLab</span><span class="cmd">pipeline vert, revue, merge</span></div></li>
+   <li data-lane="gem" data-name="Archiver" data-cmd="/opsx:archive après le merge"><span class="dot">10</span><div><strong>Archiver</strong><span class="chip">Gemini</span><span class="cmd">/opsx:archive après le merge</span></div></li>
+  </ol>
+  <div class="legend">
+   <span><span class="chip" data-lane="you">Toi</span> Gemini s'arrête et t'attend</span>
+   <span><span class="chip" data-lane="gem">Gemini</span> orchestrateur, ne code pas</span>
+   <span><span class="chip" data-lane="sub">Sous-agents</span> codent sans pouvoir te parler</span>
+   <span><span class="chip" data-lane="git">GitLab</span> CI et revue d'équipe</span>
+  </div>
+  <div class="legend"><span><span class="b bc">C</span> confirmé dans le code</span><span><span class="b bh">H</span> hypothèse</span><span><span class="b bq">?</span> à vérifier avec l'équipe</span><span>Exemple fil rouge, inventé : Jira <code>AMON-1234</code>, change <code>amon-1234-navigation-pann</code>.</span></div>
+ </div>
+</section>
+
+<section class="band" id="hypotheses">
+ <div class="wrap">
+  <h2>Tes quatre hypothèses, vérifiées dans les dépôts</h2>
+  <p>Le chemin est presque le bon. Deux points changent la pratique : le validateur d'US n'est pas une commande, et Gemini ne lit pas Jira tout seul.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Ce que tu pensais</th><th>Ce qu'il en est</th><th>Preuve</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Hypothèse"><code>/us-validator &lt;lien Jira&gt;</code></td><td data-l="Réalité"><span class="b bc">C</span> C'est un <strong>skill</strong>, pas une commande. Il s'active dans <code>/opsx:explore</code> dès que le ticket est lu, ou quand tu le demandes (« valide l'US avec le skill us-validator »). Il rend un verdict Valide, Valide avec hypothèses ou Bloquée.</td><td data-l="Preuve"><span class="src">mcp-proxi-workspace/.gemini/skills/us-validator/SKILL.md:3, 63-84</span></td></tr>
+    <tr><td data-l="Hypothèse">Le MCP est ouvert à Jira</td><td data-l="Réalité"><span class="b bc">C</span> Aucun serveur MCP Jira n'est déclaré : ni dans les 6 dépôts, ni dans ton <code>~/.gemini/settings.json</code>. Le seul MCP est CodeGraph. Jira est un serveur Carrefour (<code>jira.agilefabric.fr.carrefour.com</code>, projet AMON). <span class="b bq">?</span> Demande à Jamal si l'équipe utilise un MCP Jira hors dépôt ; sinon, tu colles le ticket et tu ranges ses pièces jointes (étape 0).</td><td data-l="Preuve"><span class="src">.gemini/settings.json des 6 dépôts ; mcp-proxi-backend/README.md:47</span></td></tr>
+    <tr><td data-l="Hypothèse">Puis explore, propose, apply</td><td data-l="Réalité"><span class="b bc">C</span> Oui, avec trois arrêts en plus : tu valides les specs avant tout code (MR sur le workspace), tu crées les branches toi-même, et <code>/opsx:archive</code> ne se lance qu'après le merge des MR de code.</td><td data-l="Preuve"><span class="src">mcp-proxi-workspace/GEMINI.md:28-33 ; README.md:59-71</span></td></tr>
+    <tr><td data-l="Hypothèse">La MR reste manuelle</td><td data-l="Réalité"><span class="b bc">C</span> Oui. Les agents n'ont le droit à aucun commit, push, switch ni merge : les policies et les hooks bloquent. Tu peux créer la MR dès le push, sans ouvrir GitLab, avec les options de push GitLab (étape 8). <code>glab</code> n'est pas installé.</td><td data-l="Preuve"><span class="src">GEMINI.md:72 ; .gemini/project-policies/workspace.toml:41-58 ; mcp-core/docs/harness.md:56</span></td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="prete">
+ <div class="wrap grid2">
+  <div>
+   <h2>Une Jira n'entre dans Gemini que si elle est prête</h2>
+   <p>Ces douze points reprennent les contrôles du skill us-validator : ce qui manque ici ressortira en « Bloquant » ou « À confirmer ». Mieux vaut le régler avec le PO avant d'ouvrir Gemini.</p>
+   <div class="meter" aria-live="polite"><span id="count">0 sur 12 prêts</span><i><b id="bar"></b></i></div>
+   <ul class="check" id="dor">
+    <li><label><input type="checkbox" id="d1"><span>Besoin métier en une phrase<small>Qui, quoi, pourquoi ; le hors périmètre est écrit.</small></span></label></li>
+    <li><label><input type="checkbox" id="d2"><span>Critères d'acceptation numérotés et testables<small>« Étant donné, lorsque, alors », un résultat observable par critère.</small></span></label></li>
+    <li><label><input type="checkbox" id="d3"><span>Maquette jointe, version identifiée<small>Exemple : fiche de décision V5, pas V4.</small></span></label></li>
+    <li><label><input type="checkbox" id="d4"><span>Chaque filtre ou jointure nomme sa source<small>Sous la forme <code>dataset.vue</code> Darwin.</small></span></label></li>
+    <li><label><input type="checkbox" id="d5"><span>Noms de champs exacts et type des valeurs<small>STRING <code>'27'</code> ou INT64 <code>27</code> ?</small></span></label></li>
+    <li><label><input type="checkbox" id="d6"><span>Traitement des valeurs nulles ou vides décidé<small>Sinon le validateur écrit une hypothèse à faire confirmer.</small></span></label></li>
+    <li><label><input type="checkbox" id="d7"><span>Granularité maîtrisée<small>Une liste ou une jointure 1-n peut multiplier ou perdre des lignes.</small></span></label></li>
+    <li><label><input type="checkbox" id="d8"><span>Un exemple de données par règle<small>Il deviendra la fixture du test.</small></span></label></li>
+    <li><label><input type="checkbox" id="d9"><span>Impact sur le contrat d'API repéré<small>Endpoint, DTO, codes HTTP : écrit une seule fois, dans <code>design.md</code>.</small></span></label></li>
+    <li><label><input type="checkbox" id="d10"><span>Tickets liés et dépendances listés<small>Module amont indisponible, US voisine, données simulées autorisées.</small></span></label></li>
+    <li><label><input type="checkbox" id="d11"><span>Dépôts impactés connus<small>Proxi : backend, frontend, ou les deux. Consors : front, BFF, mcp-core.</small></span></label></li>
+    <li><label><input type="checkbox" id="d12"><span>Estimée en points de Fibonacci<small>13 ou plus : on découpe avant de lancer le change.</small></span></label></li>
+   </ul>
+   <span class="src">Sources : us-validator/SKILL.md:23-51 ; GEMINI.md:68 (contrat d'API unique)</span>
+  </div>
+  <div>
+   <h3>Où ranger les pièces jointes</h3>
+   <p>Le workspace Proxi prévoit trois dossiers locaux, ignorés par Git. Tu y déposes les pièces jointes de la Jira, puis tu les cites dans le prompt avec <code>@</code> : Gemini lit les images et les PDF.</p>
+   <div class="scroll">
+   <table>
+    <thead><tr><th>Dossier</th><th>Contenu</th><th>Dans le prompt</th></tr></thead>
+    <tbody>
+     <tr><td><code>maquette/</code></td><td>maquettes exportées (PNG, PDF)</td><td><code>@maquette/amon-1234-v5.png</code></td></tr>
+     <tr><td><code>capture/</code></td><td>captures de l'existant ou d'un bug</td><td><code>@capture/menu-actuel.png</code></td></tr>
+     <tr><td><code>documents/</code></td><td>comptes rendus d'atelier, exports</td><td><code>@documents/atelier-3.pdf</code></td></tr>
+    </tbody>
+   </table>
+   </div>
+   <span class="src"><span class="b bc">C</span> mcp-proxi-workspace/.gitignore:5-8 (« ne jamais pousser »)</span>
+   <div class="stop"><strong>Données métier.</strong> Ce que tu cites part vers le modèle Gemini. <span class="b bq">?</span> Vérifie avec l'équipe ce que la licence Carrefour autorise (prix et marges réels notamment). Pour les dépôts Consors, sans ces dossiers, garde les pièces jointes hors du dépôt et cite-les par leur chemin.</div>
+   <h3 style="margin-top:22px">Lire la Jira sans MCP</h3>
+   <ol class="tick">
+    <li>Ouvre le ticket dans Jira, copie titre, description, critères, commentaires et tickets liés.</li>
+    <li>Télécharge les pièces jointes dans <code>maquette/</code> ou <code>documents/</code>.</li>
+    <li>Colle le tout dans <code>/opsx:explore</code> (étape 1). Le validateur attend exactement ces entrées.</li>
+   </ol>
+   <span class="src">us-validator/SKILL.md:16-21 (entrées : description, critères, commentaires, tickets liés)</span>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="parcours">
+ <div class="wrap">
+  <h2>Le parcours Proxi, commande par commande</h2>
+  <p>Gemini se lance toujours depuis la <strong>racine du workspace</strong>, même pour un correctif limité à un dépôt : c'est là que se chargent les agents, les policies et les règles Git. Les dépôts de code sont dedans : <code>repos/mcp-proxi-workspace/mcp-proxi-backend</code> et <code>…/mcp-proxi-frontend</code>.</p>
+  <span class="src">mcp-proxi-workspace/README.md:73-79</span>
+
+  <article class="step" data-lane="you">
+   <div class="who"><span class="num">0</span><div><h3>Préparer</h3><span class="chip">Toi</span></div></div>
+   <div class="cols">
+    <div>
+     <div class="box"><pre><span class="c"># PowerShell, une fois par jour</span>
+cd C:\dev\carrefour\repos\mcp-proxi-workspace
+git pull
+git -C mcp-proxi-backend pull
+git -C mcp-proxi-frontend pull
+node doctor.mjs
+gemini</pre></div>
+     <div class="box"><pre><span class="c"># dans Gemini, en début de session</span>
+/memory show
+/policies list
+/mcp</pre></div>
+    </div>
+    <div>
+     <ul class="tick">
+      <li><code>doctor.mjs</code> affiche « Poste prêt » : versions, shell, Docker, branches, télémétrie.</li>
+      <li><code>/memory show</code> liste le GEMINI.md du workspace et ceux des deux dépôts.</li>
+      <li><code>/mcp</code> montre <code>codegraph</code> connecté. Sinon les agents passent à grep, plus lent.</li>
+      <li>La checklist ci-dessus est complète, les pièces jointes sont rangées.</li>
+     </ul>
+     <span class="src">doctor.mjs:1-14 ; README.md:79 ; GEMINI.md:78-79</span>
+    </div>
+   </div>
+  </article>
+
+  <article class="step" data-lane="gem">
+   <div class="who"><span class="num">1</span><div><h3>Explorer et valider l'US</h3><span class="chip">Gemini</span></div></div>
+   <div class="cols">
+    <div>
+     <div class="box"><pre>/opsx:explore AMON-1234 Menu de navigation du parcours PANN.
+Voici le ticket Jira : description, critères d'acceptation,
+commentaires et tickets liés.
+&lt;coller ici&gt;
+Maquette : @maquette/amon-1234-v5.png
+Valide l'US avec le skill us-validator avant tout cadrage.</pre></div>
+    </div>
+    <div>
+     <p>Gemini lit les specs du domaine dans <code>openspec/specs/</code> et le code via CodeGraph. Il ne code pas : le mode explore n'écrit que des artefacts de change, et seulement après ton oui.</p>
+     <ul class="tick">
+      <li>Tu reçois un tableau élément par élément, les questions au PO (réponse oui ou non), les hypothèses et le verdict.</li>
+      <li>Un trou technique (vue, type, imbrication) lance le skill <code>bq-schema-explorer</code>, qui lit le schéma Darwin. Voir le piège n°3.</li>
+     </ul>
+     <div class="stop"><strong>Verdict « Bloquée ».</strong> Tu envoies les questions au PO et tu t'arrêtes là : pas de <code>/opsx:propose</code>. Après sa réponse, relance la validation.</div>
+     <span class="src">us-validator/SKILL.md:11-14, 52-62, 84-86 ; .gemini/commands/opsx/explore.toml:6</span>
+    </div>
+   </div>
+  </article>
+
+  <article class="step" data-lane="gem">
+   <div class="who"><span class="num">2</span><div><h3>Proposer le change</h3><span class="chip">Gemini</span></div></div>
+   <div class="cols">
+    <div>
+     <div class="box"><pre>/opsx:propose amon-1234-navigation-pann</pre></div>
+     <p class="note">Le change-id sert partout : nom du dossier, branche <code>feat/&lt;change-id&gt;</code> dans chaque dépôt touché, titre des MR.</p>
+    </div>
+    <div>
+     <p>Gemini crée <code>openspec/changes/amon-1234-navigation-pann/</code> :</p>
+     <ul class="tick">
+      <li><code>proposal.md</code> : le quoi et le pourquoi.</li>
+      <li><code>specs/&lt;capacité&gt;/spec.md</code> : le delta de specs.</li>
+      <li><code>design.md</code> : le comment, avec la section « Contrat d'API » et les « Hypothèses » du validateur.</li>
+      <li><code>tasks.md</code> : tâches préfixées <code>[backend]</code>, <code>[frontend]</code> ou <code>[workspace]</code>.</li>
+     </ul>
+     <p>Puis il s'arrête. La même demande ne peut pas lancer le code.</p>
+     <span class="src">propose.toml:6 ; GEMINI.md:30, 35-37 ; README.md:70</span>
+    </div>
+   </div>
+  </article>
+
+  <article class="step" data-lane="you">
+   <div class="who"><span class="num">3</span><div><h3>Valider les specs</h3><span class="chip">Toi</span></div></div>
+   <div class="cols">
+    <div>
+     <div class="box"><pre><span class="c"># ajuster après relecture, dans Gemini</span>
+/opsx:update amon-1234-navigation-pann</pre></div>
+     <div class="box"><pre><span class="c"># MR des specs sur le workspace (PowerShell)</span>
+git switch -c feat/amon-1234-navigation-pann
+git add openspec/changes/amon-1234-navigation-pann
+git commit -m "docs(openspec): AMON-1234 propose amon-1234-navigation-pann"
+git push -u origin feat/amon-1234-navigation-pann -o merge_request.create -o merge_request.target=main</pre></div>
+    </div>
+    <div>
+     <ul class="tick">
+      <li>Chaque critère de la Jira se retrouve dans le delta de specs.</li>
+      <li>Le contrat d'API est complet : un trou fera s'arrêter les deux agents.</li>
+      <li>Les hypothèses du validateur sont acceptées par le PO, ou corrigées.</li>
+      <li>Aucune tâche ne dépasse le périmètre de la Jira.</li>
+     </ul>
+     <p class="note"><span class="b bc">C</span> La relecture humaine passe par une MR sur ce dépôt. <span class="b bh">H</span> Nom de branche et format du commit pour le workspace : non documentés, calqués ici sur les dépôts de code.</p>
+     <span class="src">README.md:62 ; GEMINI.md:30, 68 ; opsx/update.toml:19</span>
+    </div>
+   </div>
+  </article>
+
+  <article class="step" data-lane="you">
+   <div class="who"><span class="num">4</span><div><h3>Créer les branches</h3><span class="chip">Toi</span></div></div>
+   <div class="cols">
+    <div>
+     <div class="box"><pre><span class="c"># seulement les dépôts impactés, depuis develop</span>
+git -C mcp-proxi-frontend switch develop
+git -C mcp-proxi-frontend pull
+git -C mcp-proxi-frontend switch -c feat/amon-1234-navigation-pann
+git -C mcp-proxi-backend switch develop
+git -C mcp-proxi-backend pull
+git -C mcp-proxi-backend switch -c feat/amon-1234-navigation-pann</pre></div>
+    </div>
+    <div>
+     <p>Les agents n'ont pas le droit de changer de branche : si tu oublies cette étape, ils coderont sur <code>develop</code>.</p>
+     <span class="src">README.md:63 ; GEMINI.md:72 ; mcp-proxi-frontend/CONTRIBUTING.md:30-36</span>
+    </div>
+   </div>
+  </article>
+
+  <article class="step" data-lane="sub">
+   <div class="who"><span class="num">5</span><div><h3>Implémenter</h3><span class="chip">Sous-agents</span></div></div>
+   <div class="cols">
+    <div>
+     <div class="box"><pre>/opsx:apply amon-1234-navigation-pann</pre></div>
+     <p class="note">Gemini délègue <code>[backend]</code> à <code>backend-dev</code> (60 tours au plus), <code>[frontend]</code> à <code>frontend-dev</code> (80 tours au plus). Il ne réécrit jamais lui-même le code d'un agent.</p>
+    </div>
+    <div>
+     <ul class="tick">
+      <li>Les agents ne peuvent pas te parler. Une décision manquante revient en « STOP » dans leur rapport, et Gemini te la pose.</li>
+      <li>Un échec de vérification déclenche une seule relance de l'agent, avec le log exact. S'il échoue encore, Gemini te présente l'erreur.</li>
+      <li>Une erreur déjà là avant toute modification arrête tout : rien à corriger en douce.</li>
+     </ul>
+     <span class="src">GEMINI.md:39-68 ; .gemini/agents/backend-dev.md:16, 61 ; frontend-dev.md:16, 63</span>
+    </div>
+   </div>
+  </article>
+
+  <article class="step" data-lane="sub">
+   <div class="who"><span class="num">6</span><div><h3>Vérifier</h3><span class="chip">Sous-agents</span></div></div>
+   <div class="cols">
+    <div>
+     <div class="box"><pre><span class="c"># relancer à la main si besoin, dans mcp-proxi-backend</span>
+mvn -q verify "-Dspring-boot.aot.skip=true"
+node scripts/coverage.mjs</pre></div>
+     <div class="box"><pre><span class="c"># dans mcp-proxi-frontend</span>
+pnpm run fmt
+pnpm run verify</pre></div>
+     <div class="box"><pre><span class="c"># voir le résultat dans le navigateur (Git Bash, depuis C:\dev\carrefour)</span>
+bash onboarding/start-local.sh proxi</pre></div>
+    </div>
+    <div>
+     <ul class="tick">
+      <li>Pendant une tâche : tests ciblés seulement. La vérification complète tourne une fois par groupe de tâches.</li>
+      <li>Le rapport backend signale chaque classe sous 80 % de couverture.</li>
+      <li>Une ligne « verify NON EXÉCUTÉ » ou « verify EN ÉCHEC » en tête de rapport : ne passe pas à la suite.</li>
+      <li>Écran local sur http://localhost:4200, avec les vraies données Proxi.</li>
+     </ul>
+     <span class="src">mcp-proxi-backend/GEMINI.md:18-23 ; mcp-proxi-frontend/GEMINI.md:31-46 ; backend-dev.md:48-57, 74</span>
+    </div>
+   </div>
+  </article>
+
+  <article class="step" data-lane="sub">
+   <div class="who"><span class="num">7</span><div><h3>Relire</h3><span class="chip">Sous-agents</span></div></div>
+   <div class="cols">
+    <div>
+     <div class="box"><pre>Lance l'agent reviewer sur le change amon-1234-navigation-pann.</pre></div>
+    </div>
+    <div>
+     <p>Normalement, c'est la dernière tâche du change. Le reviewer compare le diff au change (specs, design, tasks) et aux règles des GEMINI.md, puis relance la vérification de chaque dépôt. Il ne modifie aucun fichier : les policies lui interdisent <code>--fix</code> et les redirections.</p>
+     <span class="src">GEMINI.md:32, 43 ; .gemini/agents/reviewer.md:3, 30-31, 48 ; workspace.toml:91-122</span>
+    </div>
+   </div>
+  </article>
+
+  <article class="step" data-lane="you">
+   <div class="who"><span class="num">8</span><div><h3>Commit, push et MR</h3><span class="chip">Toi</span></div></div>
+   <div class="cols">
+    <div>
+     <div class="box"><pre><span class="c"># relire le diff</span>
+git -C mcp-proxi-frontend --no-pager diff --no-ext-diff --stat
+<span class="c"># commit : Conventional Commits, sujet en minuscules</span>
+git -C mcp-proxi-frontend add -A
+git -C mcp-proxi-frontend commit -m "feat(navigation): add pann workflow sidebar"
+<span class="c"># push qui crée la MR vers develop</span>
+git -C mcp-proxi-frontend push -u origin feat/amon-1234-navigation-pann -o merge_request.create -o merge_request.target=develop -o "merge_request.title=feat: AMON-1234 amon-1234-navigation-pann"</pre></div>
+    </div>
+    <div>
+     <ul class="tick">
+      <li>Les hooks Husky formatent et lintent, commitlint contrôle le message. Jamais <code>--no-verify</code>.</li>
+      <li>Description de la MR : le pourquoi, des captures pour l'UI, le lien Jira et le lien vers le change OpenSpec.</li>
+      <li>Les options <code>-o merge_request.*</code> sont une fonction standard de GitLab. Sinon, GitLab affiche après le push le lien pour créer la MR.</li>
+      <li>Même commande pour le backend s'il est touché : une MR par dépôt.</li>
+     </ul>
+     <span class="src">CONTRIBUTING.md:38-50, 63-67 ; README.md:70</span>
+    </div>
+   </div>
+  </article>
+
+  <article class="step" data-lane="git">
+   <div class="who"><span class="num">9</span><div><h3>CI et merge</h3><span class="chip">GitLab</span></div></div>
+   <div class="cols">
+    <div><p>Attends le pipeline vert, demande la revue d'un pair, puis merge sur <code>develop</code>.</p></div>
+    <div><p class="note"><span class="b bq">?</span> Règles de revue (nombre d'approbations) et cible de déploiement de <code>develop</code> pour Proxi : à confirmer avec l'équipe.</p><span class="src">CONTRIBUTING.md:63-67</span></div>
+   </div>
+  </article>
+
+  <article class="step" data-lane="gem">
+   <div class="who"><span class="num">10</span><div><h3>Archiver</h3><span class="chip">Gemini</span></div></div>
+   <div class="cols">
+    <div>
+     <div class="box"><pre>/opsx:archive amon-1234-navigation-pann</pre></div>
+    </div>
+    <div>
+     <p>Uniquement quand toutes les MR de code sont mergées. Le delta rejoint <code>openspec/specs/</code> et le change part dans <code>openspec/changes/archive/</code>. Ce résultat se commite sur le workspace, avec sa propre MR.</p>
+     <span class="src">GEMINI.md:33 ; README.md:67</span>
+    </div>
+   </div>
+  </article>
+ </div>
+</section>
+
+<section class="band" id="consors">
+ <div class="wrap">
+  <h2>Consors et mcp-core : même méthode, d'autres commandes</h2>
+  <p>Pas de workspace côté Consors : Gemini se lance à la racine de chaque dépôt. Une évolution qui touche le front, le BFF et mcp-core donne <strong>un change par dépôt, avec le même change-id partout</strong>.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th></th><th>Proxi</th><th>consors-frontend</th><th>consors-backend</th><th>mcp-core</th></tr></thead>
+   <tbody>
+    <tr><th data-l="">Lancer gemini</th><td data-l="Proxi">racine du workspace</td><td data-l="consors-frontend">racine du dépôt</td><td data-l="consors-backend">racine du dépôt</td><td data-l="mcp-core">racine du dépôt</td></tr>
+    <tr><th data-l="">Implémenter</th><td data-l="Proxi"><code>/opsx:apply</code> vers backend-dev et frontend-dev</td><td data-l="consors-frontend"><code>/opsx:apply</code>, agent frontend-dev</td><td data-l="consors-backend"><code>/opsx:apply</code>, agent bff-developer</td><td data-l="mcp-core"><code>/consors:apply</code>, par lots, vers senior-backend-dev</td></tr>
+    <tr><th data-l="">Vérifier</th><td data-l="Proxi">par les agents, <code>mvn verify</code>, <code>pnpm run verify</code></td><td data-l="consors-frontend"><code>pnpm lint</code>, <code>pnpm test</code>, <code>pnpm test:e2e --reporter=list</code></td><td data-l="consors-backend"><code>/consors:verify</code></td><td data-l="mcp-core"><code>/consors:verify</code></td></tr>
+    <tr><th data-l="">Relire</th><td data-l="Proxi">agent reviewer</td><td data-l="consors-frontend"><span class="b bq">?</span> pas de relecteur dédié</td><td data-l="consors-backend"><code>/consors:review</code> : sécurité et contrat mcp-core</td><td data-l="mcp-core"><code>/consors:review</code> : superviseur-tatillon</td></tr>
+    <tr><th data-l="">En plus</th><td data-l="Proxi">skills proxi-analyse-reco, bq-schema-explorer</td><td data-l="consors-frontend">skills playwright-expert, migration-ngprime-marcel</td><td data-l="consors-backend"><code>/consors:impact</code>, <code>/consors:endpoint</code>, <code>/consors:sonar</code></td><td data-l="mcp-core"><code>/consors:retro-spec</code>, <code>/consors:selftest</code></td></tr>
+    <tr><th data-l="">Branche de base</th><td data-l="Proxi"><code>develop</code></td><td data-l="consors-frontend"><code>main</code></td><td data-l="consors-backend"><code>main</code></td><td data-l="mcp-core"><code>main</code></td></tr>
+    <tr><th data-l="">Nom de branche</th><td data-l="Proxi"><code>feat/&lt;change-id&gt;</code></td><td data-l="consors-frontend"><code>amon-&lt;ticket&gt;-&lt;description&gt;</code></td><td data-l="consors-backend"><code>feat/&lt;nom&gt;</code>, contrôlé par hook</td><td data-l="mcp-core"><span class="b bq">?</span> non documenté</td></tr>
+    <tr><th data-l="">Commit</th><td data-l="Proxi"><code>feat(scope): description</code></td><td data-l="consors-frontend"><code>feat(simulation): amon-800 - add …</code></td><td data-l="consors-backend"><code>feat(simulation): AMON-123 description</code></td><td data-l="mcp-core"><code>feat(scope): AMON-123 message</code></td></tr>
+   </tbody>
+  </table>
+  </div>
+  <span class="src">consors-backend/docs/harness-ia.md:29-36 ; consors-backend/AGENTS.md:95-96 ; consors-frontend/GEMINI.md:61-74, 246-251 ; mcp-core/docs/harness.md:46-56 ; mcp-core/AGENTS.md:98-99</span>
+  <div class="grid2" style="margin-top:22px">
+   <div>
+    <h3>Ordre conseillé pour un change transverse</h3>
+    <ol class="tick">
+     <li><strong>mcp-core</strong> d'abord : il porte les données et le contrat. <code>/consors:apply</code> puis <code>/consors:verify</code> et <code>/consors:review</code>.</li>
+     <li><strong>consors-backend</strong> ensuite : le BFF relaie mcp-core. <code>/consors:endpoint</code> pour une nouvelle route, <code>/consors:impact &lt;symbole&gt;</code> avant de toucher l'existant.</li>
+     <li><strong>consors-frontend</strong> en dernier, sur le contrat livré par le BFF.</li>
+    </ol>
+    <p class="note"><span class="b bh">H</span> Ordre déduit des dépendances : consors-backend appelle mcp-core, le front appelle le BFF.</p>
+   </div>
+   <div>
+    <div class="stop"><strong>consors-backend relit des commits, pas ton brouillon.</strong> <code>/consors:review</code> compare <code>main..HEAD</code>. Commite donc en local avant de lancer la revue ; ne pousse qu'après son verdict « Prêt à merger ».</div>
+    <span class="src">consors-backend/.gemini/commands/consors/review.toml:2-9, 23-24</span>
+    <div class="stop"><strong>mcp-core après installation ou montée de version.</strong> Lance <code>/consors:selftest</code> : il vérifie que hooks, skills, CodeGraph et sous-agents marchent dans ta version de Gemini.</div>
+    <span class="src">mcp-core/docs/harness.md:96-99</span>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="gardefous">
+ <div class="wrap">
+  <h2>Ce que les agents refusent de faire, et pourquoi</h2>
+  <p>Un refus n'est jamais à contourner, ni par une autre commande, ni par un découpage. Gemini doit t'expliquer le refus et te demander quoi faire.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Bloqué</th><th>Par</th><th>Ce que tu fais</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Bloqué">commit, push, merge, switch, rebase, stash</td><td data-l="Par">policies du workspace ; hook <code>guard-shell</code> de mcp-core ; règles des GEMINI.md</td><td data-l="Par toi">toute la partie Git, toi-même</td></tr>
+    <tr><td data-l="Bloqué"><code>codegraph init</code>, <code>sync</code>, <code>install</code></td><td data-l="Par">policy du workspace</td><td data-l="Par toi">rien : le serveur MCP tient l'index à jour</td></tr>
+    <tr><td data-l="Bloqué">lecture de <code>.git/config</code>, des remotes, des fichiers d'identifiants</td><td data-l="Par">policies ; hook <code>guard-files</code></td><td data-l="Par toi">rien : c'est voulu</td></tr>
+    <tr><td data-l="Bloqué">modifier un changeset Liquibase déjà sur <code>origin/main</code></td><td data-l="Par">hook <code>guard-files</code> (mcp-core)</td><td data-l="Par toi">demander un nouveau changeset</td></tr>
+    <tr><td data-l="Bloqué">modifier un change archivé ou un fichier généré par OpenSpec</td><td data-l="Par">hook <code>guard-files</code> (mcp-core)</td><td data-l="Par toi">nouveau change, ou <code>/opsx:update</code> sur un change actif</td></tr>
+    <tr><td data-l="Bloqué">suite Maven complète sans ciblage (mcp-core)</td><td data-l="Par">hook <code>guard-shell</code></td><td data-l="Par toi">tests ciblés <code>-Dtest=</code> ; suite complète sur demande explicite</td></tr>
+    <tr><td data-l="Bloqué">le reviewer qui corrige (<code>--fix</code>, redirection)</td><td data-l="Par">policies <code>subagent = "reviewer"</code></td><td data-l="Par toi">correction confiée à l'agent du dépôt</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <span class="src">workspace.toml:27-122 ; mcp-core/docs/harness.md:61-74 ; consors-backend/GEMINI.md:30-31</span>
+ </div>
+</section>
+
+<section class="band" id="pieges">
+ <div class="wrap">
+  <h2>Sept pièges déjà repérés</h2>
+  <ul class="traps">
+   <li><h3>1. us-validator n'a pas de commande</h3><p>Tape <code>/opsx:explore</code> et demande le skill par son nom. Il se relance après chaque réponse du PO.</p><span class="src"><span class="b bc">C</span> us-validator/SKILL.md:3, 11-14</span></li>
+   <li><h3>2. Gemini ne lit pas Jira</h3><p>Aucun MCP Jira n'est configuré. Colle le ticket, range les pièces jointes. <span class="b bq">?</span> MCP Jira éventuel à voir avec Jamal.</p><span class="src"><span class="b bc">C</span> .gemini/settings.json (6 dépôts) ; ~/.gemini/settings.json</span></li>
+   <li><h3>3. bq-schema-explorer va s'arrêter</h3><p>Il cherche <code>config/datasources.yaml</code> alors que le fichier s'appelle <code>config/datasource.yaml</code>, et il se déclare sous le nom <code>schema-explorer</code>. Côté poste, <code>gcloud</code> est installé ; il reste à te connecter avec <code>gcloud auth login</code> et <code>gcloud auth application-default login</code>. <span class="b bq">?</span> Ton compte doit aussi avoir le droit de lire les métadonnées Darwin et de lancer des requêtes BigQuery. Il lit le projet de production Darwin : schéma seulement, en dry-run d'abord.</p><span class="src"><span class="b bc">C</span> bq-schema-explorer/SKILL.md:2, 10-14 ; config/datasource.yaml:7-12</span></li>
+   <li><h3>4. Lancer gemini au mauvais endroit</h3><p>Depuis un dépôt Proxi, Gemini s'arrête à sa racine Git et ne charge ni les agents ni les règles du workspace. Vérifie avec <code>/memory show</code>.</p><span class="src"><span class="b bc">C</span> mcp-proxi-workspace/README.md:73-79</span></li>
+   <li><h3>5. git diff sans options</h3><p>Un outil de diff externe est configuré sur les postes : en agent, <code>git diff</code> échoue sans <code>--no-pager --no-ext-diff</code>.</p><span class="src"><span class="b bc">C</span> GEMINI.md:72</span></li>
+   <li><h3>6. Deux versions d'OpenSpec</h3><p>consors-backend a été généré en 1.16.0, les autres dépôts en 1.14.1. Ton poste a la 1.14.1, celle qu'exige <code>doctor.mjs</code>. À aligner par l'équipe.</p><span class="src"><span class="b bc">C</span> .gemini/skills/openspec-*/SKILL.md (generatedBy)</span></li>
+   <li><h3>7. Après un git pull du harness</h3><p>Un hook modifié demande à nouveau ta confiance (<code>/hooks panel</code>). Une policy modifiée dans mcp-core ou consors-backend doit être recopiée dans <code>~/.gemini/policies/</code>.</p><span class="src"><span class="b bc">C</span> mcp-core/docs/harness.md:74, 150-153 ; consors-backend/docs/harness-ia.md:10-12</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="antiseche">
+ <div class="wrap">
+  <h2>Antisèche : toute une Jira Proxi en un bloc</h2>
+  <div class="box"><pre><span class="c"># 0. Préparer (PowerShell)</span>
+cd C:\dev\carrefour\repos\mcp-proxi-workspace
+git pull
+node doctor.mjs
+gemini
+<span class="c"># dans Gemini</span>
+/memory show
+<span class="c"># 1. Explorer et valider (coller le ticket, citer les pièces jointes)</span>
+/opsx:explore AMON-1234 … Valide l'US avec le skill us-validator. @maquette/amon-1234-v5.png
+<span class="c"># 2. Proposer</span>
+/opsx:propose amon-1234-navigation-pann
+<span class="c"># 3. Valider : relire, ajuster, MR des specs sur le workspace</span>
+/opsx:update amon-1234-navigation-pann
+<span class="c"># 4. Brancher (PowerShell, dépôts impactés)</span>
+git -C mcp-proxi-frontend switch develop
+git -C mcp-proxi-frontend pull
+git -C mcp-proxi-frontend switch -c feat/amon-1234-navigation-pann
+<span class="c"># 5 à 7. Implémenter, vérifier, relire (Gemini)</span>
+/opsx:apply amon-1234-navigation-pann
+<span class="c"># 8. Commit, push, MR (PowerShell)</span>
+git -C mcp-proxi-frontend add -A
+git -C mcp-proxi-frontend commit -m "feat(navigation): add pann workflow sidebar"
+git -C mcp-proxi-frontend push -u origin feat/amon-1234-navigation-pann -o merge_request.create -o merge_request.target=develop
+<span class="c"># 9. CI verte, revue, merge dans GitLab</span>
+<span class="c"># 10. Archiver (Gemini), puis MR du workspace</span>
+/opsx:archive amon-1234-navigation-pann</pre></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <strong>Sources lues le 10/12/2026</strong> dans <code>C:\dev\carrefour\repos</code>, aucun fichier modifié :
+  <ul>
+   <li>mcp-proxi-workspace : README.md, GEMINI.md, doctor.mjs, .gitignore, config/datasource.yaml</li>
+   <li>mcp-proxi-workspace/.gemini : settings.json, agents/, skills/us-validator, skills/bq-schema-explorer, commands/opsx/, project-policies/workspace.toml</li>
+   <li>mcp-proxi-backend/GEMINI.md, README.md ; mcp-proxi-frontend/GEMINI.md, CONTRIBUTING.md</li>
+   <li>consors-backend : GEMINI.md, AGENTS.md, docs/harness-ia.md, .gemini/commands/consors/</li>
+   <li>consors-frontend : GEMINI.md, .gemini/agents, .gemini/skills</li>
+   <li>mcp-core : AGENTS.md, docs/harness.md, .gemini/commands/</li>
+  </ul>
+ </div>
+</footer>
+
+<script>
+{
+  const list = document.getElementById('route');
+  const fig = document.getElementById('fig');
+  const stations = [...list.querySelectorAll('li')].map((li, i) => ({ n: i, lane: li.dataset.lane, name: li.dataset.name, cmd: li.dataset.cmd }));
+  const lanes = [
+    { k: 'you', n: 'Toi', s: 'Jira, validation, Git' },
+    { k: 'gem', n: 'Gemini', s: 'orchestrateur' },
+    { k: 'sub', n: 'Sous-agents', s: 'codent, vérifient, relisent' },
+    { k: 'git', n: 'GitLab', s: 'CI, revue, merge' }
+  ];
+  const phases = [{ t: 'Cadrer', a: 0, b: 3 }, { t: 'Construire', a: 4, b: 7 }, { t: 'Livrer', a: 8, b: 10 }];
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const draw = () => {
+    const W = fig.clientWidth, H = fig.clientHeight;
+    if (!W || !H) return;
+    const T = 44, L = 200, lh = (H - T) / 4;
+    const x = (i) => L + 40 + i * (W - L - 40 - 44) / (stations.length - 1);
+    const laneIndex = (k) => lanes.findIndex((l) => l.k === k);
+    const y = (k) => T + lh * laneIndex(k) + lh * 0.4;
+    const bands = lanes.map((l, i) => `<rect x="0" y="${T + lh * i}" width="${W}" height="${lh}" class="ln-${l.k}"/>` +
+      `<text x="16" y="${T + lh * i + lh / 2 - 4}" font-size="16" font-weight="700">${esc(l.n)}</text>` +
+      `<text x="16" y="${T + lh * i + lh / 2 + 15}" font-size="13" style="fill:var(--soft)">${esc(l.s)}</text>`).join('');
+    const ph = phases.map((p) => `<line class="ph" x1="${x(p.a) - 18}" x2="${x(p.b) + 18}" y1="30" y2="30"/>` +
+      `<line class="ph" x1="${x(p.a) - 18}" x2="${x(p.a) - 18}" y1="24" y2="36"/><line class="ph" x1="${x(p.b) + 18}" x2="${x(p.b) + 18}" y1="24" y2="36"/>` +
+      `<text x="${x(p.a) - 14}" y="18" font-size="14" font-weight="600" style="fill:var(--soft)">${esc(p.t)}</text>`).join('');
+    let d = `M${x(0)},${y(stations[0].lane)}`;
+    for (let i = 1; i < stations.length; i++) {
+      const x0 = x(i - 1), y0 = y(stations[i - 1].lane), x1 = x(i), y1 = y(stations[i].lane), xm = (x0 + x1) / 2;
+      d += y0 === y1 ? ` L${x1},${y1}` : ` C${xm},${y0} ${xm},${y1} ${x1},${y1}`;
+    }
+    const nodes = stations.map((s) => {
+      const cx = x(s.n), cy = y(s.lane), mine = s.lane === 'you';
+      return `<g><title>${esc(s.name + ' : ' + s.cmd)}</title>` +
+        `<circle cx="${cx}" cy="${cy}" r="18" class="stn" style="stroke:var(--${s.lane});${mine ? 'fill:var(--you)' : ''}"/>` +
+        `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="700" style="${mine ? 'fill:var(--onyou)' : ''}">${s.n}</text>` +
+        `<text x="${cx}" y="${cy + 40}" text-anchor="middle" font-size="14" font-weight="600" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(s.name)}</text></g>`;
+    }).join('');
+    const token = reduce ? '' : `<circle r="7" class="tok"><animateMotion dur="16s" repeatCount="indefinite"><mpath href="#routepath"/></animateMotion></circle>`;
+    fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${bands}${ph}<path id="routepath" class="route" d="${d}"/>${token}${nodes}</svg>`;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(fig);
+
+  document.querySelectorAll('.box').forEach((box) => {
+    const pre = box.querySelector('pre');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = 'Copier';
+    btn.addEventListener('click', async () => {
+      const text = pre.innerText;
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      btn.textContent = 'Copié';
+      setTimeout(() => { btn.textContent = 'Copier'; }, 1600);
+    });
+    box.appendChild(btn);
+  });
+
+  const boxes = [...document.querySelectorAll('#dor input')];
+  const count = document.getElementById('count');
+  const bar = document.getElementById('bar');
+  const update = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    count.textContent = done === boxes.length ? 'Prête pour /opsx:explore' : `${done} sur ${boxes.length} prêts`;
+    bar.style.width = `${(done / boxes.length) * 100}%`;
+  };
+  boxes.forEach((b) => b.addEventListener('change', update));
+  update();
+}
+</script>
+</body>
+</html>

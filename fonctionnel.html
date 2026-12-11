@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Onboarding fonctionnel · prix de proximité et prix de cession">
+<title>À quoi ça sert, pour qui · Carrefour MCP (Proxi / Consors)</title>
+<script>try{var t=localStorage.getItem('mcp-onboarding-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Onboarding Carrefour MCP · feuille commune (inlinée dans chaque page par build.mjs) */
+:root, [data-theme="dark"] {
+  --bg: #0E1A2B;          /* bleu nuit de rayon, pas du noir */
+  --surface: #13233A;
+  --surface-2: #182C47;
+  --line: #24385A;
+  --text: #E7ECF3;
+  --muted: #9DABC0;
+  --tag: #FFD84D;         /* étiquette prix / promo */
+  --tag-ink: #1A1400;
+  --link: #8DBBFF;
+  --c: #46C486; --c-bg: rgba(70,196,134,.14);
+  --h: #E3A73E; --h-bg: rgba(227,167,62,.15);
+  --q: #B3A6F2; --q-bg: rgba(179,166,242,.15);
+  --ok: #46C486; --warn: #E3A73E; --bad: #F2706A;
+  --chart-a: #5B9BF0;     /* validé : dataviz validate_palette, mode sombre, surface #13233A */
+  --chart-b: #C8902A;
+  --code-bg: #0A1422;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #F4F6F9;
+  --surface: #FFFFFF;
+  --surface-2: #EDF1F6;
+  --line: #D6DEE9;
+  --text: #14233A;
+  --muted: #56677F;
+  --tag: #FFD84D;
+  --tag-ink: #1A1400;
+  --link: #1F5FBF;
+  --c: #13844F; --c-bg: rgba(19,132,79,.10);
+  --h: #9A6200; --h-bg: rgba(183,121,31,.13);
+  --q: #5B46C2; --q-bg: rgba(91,70,194,.10);
+  --ok: #13844F; --warn: #A86A00; --bad: #C2372F;
+  --chart-a: #2F6FD0;     /* validé : mode clair, surface #FFFFFF */
+  --chart-b: #B7791F;
+  --code-bg: #EEF2F7;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.25rem; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 1rem/1.6 "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+a { color: var(--link); text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--tag); outline-offset: 2px; border-radius: 3px; }
+code, kbd, pre { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .86em; }
+code { background: var(--code-bg); padding: .08em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+
+/* ---------- Structure ---------- */
+.shell { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: 100vh; }
+.toc {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  border-right: 1px solid var(--line); padding: 1.5rem 1.1rem 2rem; background: var(--bg);
+}
+.toc .brand { font: 800 1.15rem/1.15 "Bricolage Grotesque", sans-serif; letter-spacing: -.01em; margin: 0 0 .2rem; }
+.toc .brand-sub { color: var(--muted); font-size: .85rem; margin: 0 0 1.2rem; }
+.toc nav ol { list-style: none; margin: 0; padding: 0; }
+.toc nav a {
+  display: block; padding: .32rem .6rem; border-radius: 6px; color: var(--muted);
+  text-decoration: none; font-size: .92rem; line-height: 1.35; border-left: 3px solid transparent;
+}
+.toc nav a:hover { color: var(--text); background: var(--surface); }
+.toc nav a.active { color: var(--text); border-left-color: var(--tag); background: var(--surface); }
+.toc .tools { display: flex; gap: .5rem; margin: 1.4rem 0 0; flex-wrap: wrap; }
+.btn {
+  font: 600 .85rem/1 "Atkinson Hyperlegible", sans-serif; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: .5rem .7rem; cursor: pointer;
+}
+.btn:hover { border-color: var(--muted); }
+.other-doc { display: block; margin-top: 1rem; font-size: .9rem; }
+.menu-btn { display: none; }
+
+main { padding: 2.5rem clamp(1rem, 4vw, 3.5rem) 5rem; max-width: 72rem; min-width: 0; }
+section.doc, figure.fig, .fig-box, .two > * { min-width: 0; }
+section.doc { padding: 2.2rem 0 1.4rem; border-top: 1px solid var(--line); }
+section.doc:first-of-type { border-top: 0; padding-top: 0; }
+.prose { max-width: 46rem; }
+.prose p, .prose li { max-width: 72ch; }
+
+h1, h2, h3, h4 { font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; letter-spacing: -.015em; line-height: 1.15; }
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); font-weight: 800; margin: .2rem 0 .8rem; max-width: 20ch; }
+h2 { font-size: clamp(1.55rem, 2.6vw, 2rem); font-weight: 700; margin: 0 0 .9rem; }
+h3 { font-size: 1.22rem; font-weight: 700; margin: 1.8rem 0 .6rem; }
+h4 { font-size: 1.02rem; font-weight: 700; margin: 1.2rem 0 .4rem; }
+.lede { font-size: 1.15rem; color: var(--text); max-width: 62ch; }
+.muted { color: var(--muted); }
+.small { font-size: .86rem; }
+
+/* ---------- Badges de certitude ---------- */
+.b { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6rem; padding: .05rem .38rem;
+  border-radius: 999px; font: 700 .72rem/1.4 "Atkinson Hyperlegible", sans-serif; vertical-align: .12em; border: 1px solid; white-space: nowrap; }
+.b-c { color: var(--c); background: var(--c-bg); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+.b-h { color: var(--h); background: var(--h-bg); border-color: color-mix(in srgb, var(--h) 45%, transparent); }
+.b-q { color: var(--q); background: var(--q-bg); border-color: color-mix(in srgb, var(--q) 45%, transparent); }
+.src { display: block; color: var(--muted); font-size: .78rem; margin-top: .15rem; line-height: 1.45; overflow-wrap: anywhere; }
+.src code { font-size: .95em; background: none; padding: 0; }
+.legend-badges { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .88rem; color: var(--muted); margin: .4rem 0 0; padding: 0; list-style: none; }
+
+/* ---------- Figures (diagrammes) ---------- */
+figure.fig { margin: 1.2rem 0 1.6rem; }
+.fig-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; overflow-x: auto; }
+.fig-box .mermaid { display: flex; justify-content: center; min-width: 32rem; }
+.fig-box .mermaid svg { max-width: 100%; height: auto; }
+figure.fig figcaption { color: var(--muted); font-size: .9rem; margin-top: .55rem; max-width: 72ch; }
+figure.fig figcaption strong { color: var(--text); font-weight: 700; }
+.mermaid:not([data-done]) { color: transparent; min-height: 6rem; }
+
+/* ---------- En clair / analogies ---------- */
+.clair {
+  position: relative; margin: 1.2rem 0; padding: .95rem 1.1rem .95rem 1.1rem; max-width: 46rem;
+  background: var(--surface-2); border-radius: 0 10px 10px 0; border-left: 4px solid var(--tag);
+}
+.clair > .clair-t {
+  display: inline-block; background: var(--tag); color: var(--tag-ink); font: 800 .8rem/1 "Bricolage Grotesque", sans-serif;
+  padding: .3rem .5rem; border-radius: 4px; margin-bottom: .45rem; transform: rotate(-1.5deg);
+}
+.clair p { margin: .3rem 0; }
+
+/* Termes expliqués au survol / focus */
+.tip { border-bottom: 1px dotted var(--muted); cursor: help; position: relative; text-decoration: none; }
+.tip:hover::after, .tip:focus::after {
+  content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: min(22rem, 80vw);
+  background: var(--text); color: var(--bg); font: 400 .84rem/1.4 "Atkinson Hyperlegible", sans-serif; padding: .5rem .65rem; border-radius: 6px;
+  white-space: normal; pointer-events: none;
+}
+
+/* ---------- Tableaux ---------- */
+.table-wrap { overflow-x: auto; margin: 1rem 0 1.4rem; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bottom: 1px solid var(--line); }
+th { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; background: var(--surface); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td .src { margin-top: .25rem; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* ---------- Détails repliables ---------- */
+details.more { margin: .8rem 0 1.2rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); max-width: 60rem; }
+details.more > summary { cursor: pointer; padding: .7rem 1rem; font-weight: 700; list-style: none; display: flex; gap: .6rem; align-items: baseline; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "+"; font: 800 1rem/1 "Bricolage Grotesque", sans-serif; color: var(--tag); width: 1rem; }
+details.more[open] > summary::before { content: "–"; }
+details.more > .inner { padding: 0 1rem 1rem; }
+
+/* ---------- Feux de santé ---------- */
+.light { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; font-weight: 700; font-size: .85rem; }
+.light::before { content: ""; width: .72rem; height: .72rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 2px var(--surface); }
+.l-ok { color: var(--ok); } .l-warn { color: var(--warn); } .l-bad { color: var(--bad); }
+
+/* ---------- Glossaire ---------- */
+.gl-search { display: flex; gap: .6rem; align-items: center; margin: .6rem 0 1rem; max-width: 34rem; }
+.gl-search input {
+  flex: 1; font: 400 1rem/1.3 "Atkinson Hyperlegible", sans-serif; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: .65rem .8rem;
+}
+.gl-search input:focus { border-color: var(--tag); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tag) 35%, transparent); }
+.gl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0; margin: 0; border-top: 1px solid var(--line); }
+.gl-item { padding: .8rem .9rem .9rem 0; border-bottom: 1px solid var(--line); margin-right: 1.2rem; }
+.gl-item dt { font: 700 1.02rem/1.25 "Bricolage Grotesque", sans-serif; }
+.gl-item dd { margin: .25rem 0 0; font-size: .93rem; }
+.gl-item dd.ana { color: var(--muted); font-style: italic; }
+.gl-empty { color: var(--muted); display: none; }
+
+/* ---------- Divers ---------- */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.4rem; }
+.facts { list-style: none; padding: 0; margin: 1rem 0; max-width: 50rem; }
+.facts li { padding: .55rem 0 .55rem 0; border-bottom: 1px dashed var(--line); }
+.qlist { list-style: none; padding: 0; margin: 1rem 0; max-width: 56rem; counter-reset: q; }
+.qlist li { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .6rem; align-items: start; padding: .65rem 0; border-bottom: 1px solid var(--line); counter-increment: q; }
+.qlist li::before { content: counter(q); font: 800 1.05rem/1.4 "Bricolage Grotesque", sans-serif; color: var(--muted); }
+.qlist .who { display: block; color: var(--muted); font-size: .82rem; }
+.copy-ok { color: var(--ok) !important; border-color: var(--ok) !important; }
+.risk-grid { display: grid; grid-template-columns: 6.5rem repeat(3, minmax(0, 1fr)); gap: 4px; margin: 1rem 0; min-width: 40rem; }
+.risk-grid .ax { font-size: .8rem; color: var(--muted); display: flex; align-items: center; justify-content: center; text-align: center; padding: .3rem; }
+.risk-grid .cell { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: .45rem; min-height: 5.2rem; font-size: .82rem; }
+.risk-grid .cell span { display: block; margin-bottom: .3rem; padding-left: .45rem; border-left: 3px solid var(--muted); line-height: 1.3; }
+.risk-grid .z3 { background: color-mix(in srgb, var(--bad) 16%, var(--surface)); }
+.risk-grid .z2 { background: color-mix(in srgb, var(--warn) 13%, var(--surface)); }
+.timeline { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem; }
+.timeline > li { border-top: 4px solid var(--tag); padding-top: .7rem; }
+.timeline h4 { margin: 0 0 .4rem; }
+.timeline ul { padding-left: 1.1rem; margin: 0; }
+.timeline ul li { margin: .25rem 0; font-size: .93rem; }
+.kpi-row { display: flex; flex-wrap: wrap; gap: 1.6rem 2.6rem; margin: 1.2rem 0; }
+.kpi .v { font: 800 2.2rem/1 "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--muted); font-size: .88rem; max-width: 14rem; }
+
+/* Étiquette de prix (élément signature) */
+.ptag {
+  display: inline-grid; grid-template-columns: auto auto; align-items: end; gap: 0 .35rem;
+  background: var(--tag); color: var(--tag-ink); border-radius: 4px 4px 4px 14px; padding: .35rem .7rem .3rem;
+  font-family: "Bricolage Grotesque", sans-serif; box-shadow: 0 2px 0 rgba(0,0,0,.25);
+}
+.ptag .p { font-weight: 800; font-size: 1.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.ptag .u { font-size: .72rem; font-weight: 700; line-height: 1.1; }
+.ptag .n { grid-column: 1 / -1; font-size: .74rem; font-weight: 600; opacity: .85; }
+
+/* Info-bulle des graphiques */
+.chart-tt { position: fixed; z-index: 30; pointer-events: none; background: var(--text); color: var(--bg); font-size: .84rem; line-height: 1.35;
+  padding: .45rem .6rem; border-radius: 6px; max-width: 18rem; opacity: 0; transition: opacity .12s; }
+.chart-tt.on { opacity: 1; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: sticky; top: 0; z-index: 25; height: auto; max-height: 100vh; border-right: 0; border-bottom: 1px solid var(--line); padding: .7rem 1rem; }
+  .toc .brand-sub, .toc nav, .toc .tools, .toc .other-doc { display: none; }
+  .toc.open nav, .toc.open .tools, .toc.open .other-doc { display: block; }
+  .toc.open .tools { display: flex; }
+  .toc.open nav { margin-top: .6rem; max-height: 60vh; overflow-y: auto; }
+  .toc-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
+  .toc .brand { margin: 0; font-size: 1rem; }
+  .menu-btn { display: inline-block; }
+  main { padding-top: 1.4rem; }
+  .fig-box .mermaid { min-width: 30rem; }
+  .qlist li { grid-template-columns: 1.6rem 1fr; }
+  .qlist li .btn { grid-column: 2; justify-self: start; }
+}
+@media print {
+  .toc { display: none; } .shell { display: block; } details.more { border: 0; } details.more > .inner { display: block; }
+}
+
+/* ---------- Graphiques SVG (cascade, échelle de prix) ---------- */
+.chart { width: 100%; height: auto; display: block; min-width: 34rem; }
+.chart .bar { fill: var(--chart-a); }
+.chart .bar:hover, .chart .bar:focus { opacity: .85; outline: none; }
+.chart .step { fill: url(#hatch); stroke: var(--muted); stroke-width: 1.5; }
+.chart .step:hover, .chart .step:focus { stroke: var(--text); outline: none; }
+.chart .hatch-line { stroke: var(--muted); stroke-width: 1.5; }
+.chart .base { stroke: var(--muted); stroke-width: 1; }
+.chart .conn { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .thr { stroke: var(--chart-b); stroke-width: 2; stroke-dasharray: 7 5; }
+.chart .val { fill: var(--text); font: 700 14px "Atkinson Hyperlegible", sans-serif; font-variant-numeric: tabular-nums; }
+.chart .cat { fill: var(--muted); font: 400 12.5px "Atkinson Hyperlegible", sans-serif; }
+.chart .thr-l { fill: var(--text); font: 700 13px "Atkinson Hyperlegible", sans-serif; }
+.chart-title { font: 700 1.05rem/1.3 "Bricolage Grotesque", sans-serif; margin: 0 0 .5rem; }
+.invented { display: inline-block; font-size: .78rem; font-weight: 700; color: var(--tag-ink); background: var(--tag); border-radius: 3px; padding: .05rem .4rem; margin-left: .4rem; vertical-align: .15em; }
+
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="toc" aria-label="Sommaire">
+  <div class="toc-head">
+    <p class="brand">À quoi ça sert, pour qui</p>
+    <button class="btn menu-btn" type="button" aria-expanded="false" aria-controls="toc-nav">Sommaire</button>
+  </div>
+  <p class="brand-sub">Onboarding fonctionnel · prix de proximité et prix de cession</p>
+  <nav id="toc-nav"><ol>
+<li><a href="#f-30s">En 30 secondes</a></li>
+<li><a href="#f-acteurs">Les acteurs</a></li>
+<li><a href="#f-magasins">Les magasins</a></li>
+<li><a href="#f-cascade">Le vrai prix d'achat</a></li>
+<li><a href="#f-parcours">Proxi et Consors aujourd'hui</a></li>
+<li><a href="#f-algo">Algorithme et simulation</a></li>
+<li><a href="#f-roadmap">Où va le produit</a></li>
+<li><a href="#f-kpi">Indicateurs métier</a></li>
+<li><a href="#f-glossaire">Glossaire métier</a></li>
+<li><a href="#f-questions">Questions métier ouvertes</a></li>
+  </ol></nav>
+  <div class="tools"><button class="btn" type="button" data-theme-toggle aria-pressed="false">Thème clair</button></div>
+  <a class="other-doc" href="technique.html">Voir « Comment c’est construit »</a>
+  <p class="small muted" style="margin-top:1.4rem">Généré le 10/12/2026 à partir du code des 6 dépôts. Exemples chiffrés inventés.</p>
+</aside>
+<main id="contenu">
+<section class="doc" id="f-30s" data-toc="En 30 secondes">
+  <h1>Le bon prix pour chaque magasin, de l'usine au panier</h1>
+  <p class="lede">Carrefour achète un yaourt, le revend à ses magasins, et conseille un prix de rayon. Les deux applications de ce périmètre aident des équipes prix à fixer ces prix <strong>sans vendre à perte</strong> et <strong>sans détruire la marge</strong>.</p>
+  <figure class="fig" id="fig-yaourt">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Le voyage d'un yaourt et de son prix, exemple inventé"><script type="text/x-mermaid">
+flowchart LR
+  U["Usine<br/>prix tarif 2,00 €"] -->|"négociation : remises, ristournes"| CA["Centrale d'achat Carrefour<br/>vrai coût 2NET 1,65 €"]
+  CA --> E["Entrepôt Carrefour"]
+  E -->|"vend au prix de cession<br/>1,89 € HT"| M["Magasin de quartier<br/>souvent franchisé"]
+  M -->|"prix en rayon conseillé<br/>2,79 € TTC"| C(["Client"])
+  P["Tarification Proxi<br/>conseille PC et PVC<br/>Contact, City, Express"] -.-> E
+  P -.-> M
+  K["Consors<br/>calcule le PC<br/>HYPER et MARKET"] -.-> E
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> les deux flèches qui portent un prix fixé par Carrefour (prix de cession et prix conseillé) : c'est là qu'interviennent les applications. <span class="invented">Montants inventés</span></figcaption>
+  </figure>
+  <div class="two">
+    <div class="prose">
+      <h3>Le problème résolu</h3>
+      <p>Chaque jour, des prix d'achat changent pour des dizaines de milliers de produits. Il faut répercuter ces changements sur ce que paie le magasin (le <span class="tip" tabindex="0" data-tip="Prix auquel l'entrepôt Carrefour revend la marchandise à un magasin.">prix de cession</span>) et sur le prix conseillé au client (le <span class="tip" tabindex="0" data-tip="Prix de vente consommateur : le prix en rayon que Carrefour conseille.">PVC</span>), en gardant une marge pour Carrefour et pour le magasin, et en respectant la loi.</p>
+    </div>
+    <div class="clair">
+      <span class="clair-t">En clair</span>
+      <p>Imagine un grossiste qui fournit 5 000 épiceries. Quand le prix du lait change chez le fabricant, il doit recalculer combien il le revend à chaque épicier, et quel prix il leur conseille d'afficher. Les deux applications font ce calcul, puis laissent un humain valider.</p>
+    </div>
+  </div>
+  <ul class="legend-badges" aria-label="Légende des badges">
+    <li><span class="b b-c">C</span> confirmé dans le code (source citée)</li>
+    <li><span class="b b-h">H</span> hypothèse, à vérifier</li>
+    <li><span class="b b-q">?</span> inconnu, à demander</li>
+  </ul>
+</section>
+
+<section class="doc" id="f-acteurs" data-toc="Les acteurs">
+  <h2>Les acteurs</h2>
+  <figure class="fig" id="fig-acteurs">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Qui parle à qui dans la chaîne du prix"><script type="text/x-mermaid">
+flowchart LR
+  F["Fournisseur<br/>ex. un fabricant de yaourts"] <-->|"négocie le prix d'achat"| CA["Centrale d'achat<br/>Carrefour"]
+  CA -->|"prix d'achat dans Darwin"| EP["Équipe prix"]
+  EP -->|"utilise"| PX["Tarification Proxi<br/>analyste prix"]
+  EP -->|"utilise"| CS["Consors<br/>gestionnaires admin, editor, viewer"]
+  PX -->|"prix conseillés"| AR["Animateur réseau"]
+  CS -->|"prix de cession publiés"| PH["Phénix<br/>système aval"]
+  AR -->|"accompagne"| FR["Franchisé<br/>patron du magasin"]
+  PH -.->|"facturation"| FR
+  FR -->|"affiche ses prix"| CL(["Client"])
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> le franchisé reçoit à la fois un prix d'achat (prix de cession) et un prix conseillé, mais reste libre de son prix de rayon.</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Acteur</th><th>En une phrase</th><th>Analogie</th><th>Dans le code</th></tr></thead>
+    <tbody>
+      <tr><td>Fournisseur</td><td>Fabrique et vend le produit à Carrefour.</td><td>Le grossiste de ton grossiste.</td><td>table <code>supplier</code>, conditions d'achat <span class="b b-c">C</span><span class="src"><code>mcp-proxi-backend/.../add-supplier-table.sql</code></span></td></tr>
+      <tr><td>Centrale d'achat</td><td>Négocie les prix pour tous les magasins.</td><td>Un groupement d'achat qui négocie pour 5 000 épiceries.</td><td>prix d'achat lus dans Darwin (Prolog) <span class="b b-c">C</span></td></tr>
+      <tr><td>Équipe prix / analyste prix</td><td>Décide des prix de cession et des prix conseillés.</td><td>Le chef qui fixe la carte du restaurant.</td><td>utilisateur de Proxi <span class="b b-c">C</span><span class="src"><code>mcp-proxi-workspace/GEMINI.md:13</code></span> ; métier exact <span class="b b-q">?</span></td></tr>
+      <tr><td>Gestionnaires Consors</td><td>Paramètrent, surveillent et simulent les prix de cession HYPER et MARKET.</td><td>Le contrôleur qui règle les curseurs.</td><td>rôles <code>consors_admin</code>, <code>consors_editor</code>, <code>consors_viewer</code> <span class="b b-c">C</span></td></tr>
+      <tr><td>Animateur réseau</td><td>Accompagne les franchisés d'une zone.</td><td>Le coach d'une équipe de magasins.</td><td>absent du code <span class="b b-q">?</span></td></tr>
+      <tr><td>Franchisé</td><td>Commerçant indépendant qui exploite un magasin sous enseigne Carrefour.</td><td>Un hanout qui a le droit d'afficher « Carrefour ».</td><td>« quantités franchisés / intégrés » dans les simulations <span class="b b-c">C</span><span class="src"><code>consors-backend/.../SimulationResultItemDto.java</code></span></td></tr>
+      <tr><td>Client</td><td>Achète en magasin.</td><td>Toi, le samedi matin.</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc" id="f-magasins" data-toc="Les magasins">
+  <h2>Les magasins et ce qui change pour le prix</h2>
+  <figure class="fig" id="fig-enseignes">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Prix conseillés dérivés de Contact vers City et Express, exemple inventé"><script type="text/x-mermaid">
+flowchart LR
+  C["Carrefour Contact<br/>enseigne pivot<br/>PVC calculé 2,79 €"] -->|"× 1,05"| CI["Carrefour City<br/>2,93 €"]
+  C -->|"× 1,10"| EX["Carrefour Express<br/>3,07 €"]
+  C --> R["puis × ratio du rang<br/>A, B ou C"]
+  X["Proxi, Montagne, 8 à Huit…"] -. "filtrées pour l'instant" .-> C
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> seul le prix Contact est vraiment calculé ; City et Express en sont déduits par un coefficient. <span class="invented">Montants inventés</span></figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Format</th><th>En clair</th><th>Ce qui change pour le prix</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Carrefour Contact</td><td>Petit supermarché de campagne et de périphérie</td><td><strong>Enseigne pivot</strong> : seule calculée et stockée ; rangs TA, TB, TC <span class="b b-c">C</span></td><td><span class="src"><code>mcp-proxi-backend/.../RecommendationBuilder.java:138-140</code></span></td></tr>
+      <tr><td>Carrefour City</td><td>Petit magasin de centre-ville</td><td>Prix Contact × 1,05 ; seulement les rangs TB et TC <span class="b b-c">C</span></td><td><span class="src"><code>RecommendationBuilder.java:122-123</code> · <code>DarwinPriceCte.java:36-37</code></span></td></tr>
+      <tr><td>Carrefour Express</td><td>Petit magasin de quartier</td><td>Prix Contact × 1,10 ; versions urbaine et rurale fusionnées, alerte si leurs prix diffèrent <span class="b b-c">C</span></td><td><span class="src"><code>DarwinProductPricingMapper.java:188-255</code></span></td></tr>
+      <tr><td>Proxi, Proxi Super, 8 à Huit</td><td>Épiciers indépendants sous nom Carrefour</td><td>Reconnues dans les volumes puis <strong>filtrées</strong> <span class="b b-c">C</span> ; pourquoi <span class="b b-q">?</span></td><td><span class="src"><code>DarwinVolumeCte.java:9-20</code></span></td></tr>
+      <tr><td>Carrefour Montagne</td><td>Magasins de stations de ski</td><td>Filtrée elle aussi <span class="b b-c">C</span></td><td><span class="src"><code>DarwinVolumeCte.java:9-20</code></span></td></tr>
+      <tr><td>HYPER, MARKET</td><td>Hypermarchés et supermarchés <span class="b b-h">H</span></td><td>Les deux « bannières » de Consors, chacune avec ses paramètres et son historique <span class="b b-c">C</span></td><td><span class="src"><code>mcp-core/.../Banner.java</code></span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="two">
+    <div class="clair"><span class="clair-t">Le rang</span><p>Un <strong>rang tarifaire</strong> (A, B, C) est une grille de prix. Deux City peuvent afficher des prix différents s'ils ne sont pas sur le même rang, comme deux stations-service d'une même marque, l'une en ville, l'autre sur l'autoroute.</p></div>
+    <div class="clair"><span class="clair-t">La zone</span><p>Proxi ne traite aujourd'hui que la <strong>région 001</strong> <span class="b b-c">C</span>. Les autres régions viendront ensuite <span class="b b-h">H</span>.<span class="src"><code>mcp-proxi-backend/.../DarwinProductPricingReader.java:131</code></span></p></div>
+  </div>
+</section>
+
+<section class="doc" id="f-cascade" data-toc="Le vrai prix d'achat">
+  <h2>Le vrai prix d'achat, puis le prix minimum légal</h2>
+  <figure class="fig" id="fig-cascade">
+    <p class="chart-title">Du prix catalogue au vrai coût d'un yaourt, en euros HT <span class="invented">Exemple inventé</span></p>
+    <div class="fig-box">
+      <svg class="chart" viewBox="0 0 720 320" role="img" aria-labelledby="wf-t wf-d">
+        <title id="wf-t">Cascade du prix d'achat, exemple inventé</title>
+        <desc id="wf-d">Prix tarif 2,00 €, moins 0,20 de remises sur facture, net 1,80 €, moins 0,15 de ristournes, 2NET 1,65 €, moins 0,05 de coopération commerciale, triple net 1,60 €.</desc>
+        <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="7"/></pattern></defs>
+        <line class="base" x1="40" y1="270" x2="700" y2="270"/>
+        <line class="conn" x1="124" y1="50" x2="154" y2="50"/><line class="conn" x1="218" y1="72" x2="248" y2="72"/>
+        <line class="conn" x1="312" y1="72" x2="342" y2="72"/><line class="conn" x1="406" y1="88.5" x2="436" y2="88.5"/>
+        <line class="conn" x1="500" y1="88.5" x2="530" y2="88.5"/><line class="conn" x1="594" y1="94" x2="624" y2="94"/>
+        <path class="bar" tabindex="0" data-tt="Prix tarif : 2,00 € (catalogue du fournisseur)" d="M60,270 V54 Q60,50 64,50 H120 Q124,50 124,54 V270 Z"/>
+        <rect class="step" tabindex="0" data-tt="Remises sur facture : −0,20 €" x="154" y="50" width="64" height="22"/>
+        <path class="bar" tabindex="0" data-tt="Net : 1,80 € (après remises sur facture)" d="M248,270 V76 Q248,72 252,72 H308 Q312,72 312,76 V270 Z"/>
+        <rect class="step" tabindex="0" data-tt="Ristournes de fin d'année : −0,15 €" x="342" y="72" width="64" height="16.5"/>
+        <path class="bar" tabindex="0" data-tt="2NET (deux-net) : 1,65 €. Base des calculs Consors ; le PANN de Proxi en est proche" d="M436,270 V92.5 Q436,88.5 440,88.5 H496 Q500,88.5 500,92.5 V270 Z"/>
+        <rect class="step" tabindex="0" data-tt="Coopération commerciale : −0,05 €" x="530" y="88.5" width="64" height="5.5"/>
+        <path class="bar" tabindex="0" data-tt="Triple net : 1,60 € (coût réel). Absent du code" d="M624,270 V98 Q624,94 628,94 H684 Q688,94 688,98 V270 Z"/>
+        <text class="val" x="92" y="42" text-anchor="middle">2,00 €</text>
+        <text class="val" x="186" y="42" text-anchor="middle">−0,20</text>
+        <text class="val" x="280" y="64" text-anchor="middle">1,80 €</text>
+        <text class="val" x="374" y="64" text-anchor="middle">−0,15</text>
+        <text class="val" x="468" y="80" text-anchor="middle">1,65 €</text>
+        <text class="val" x="562" y="80" text-anchor="middle">−0,05</text>
+        <text class="val" x="656" y="86" text-anchor="middle">1,60 €</text>
+        <text class="cat" text-anchor="middle"><tspan x="92" y="290">Prix tarif</tspan></text>
+        <text class="cat" text-anchor="middle"><tspan x="186" y="290">Remises</tspan><tspan x="186" y="306">facture</tspan></text>
+        <text class="cat" text-anchor="middle"><tspan x="280" y="290">Net</tspan></text>
+        <text class="cat" text-anchor="middle"><tspan x="374" y="290">Ristournes</tspan><tspan x="374" y="306">fin d'année</tspan></text>
+        <text class="cat" text-anchor="middle"><tspan x="468" y="290">2NET</tspan><tspan x="468" y="306">≈ PANN</tspan></text>
+        <text class="cat" text-anchor="middle"><tspan x="562" y="290">Coopération</tspan><tspan x="562" y="306">commerciale</tspan></text>
+        <text class="cat" text-anchor="middle"><tspan x="656" y="290">Triple net</tspan></text>
+      </svg>
+    </div>
+    <figcaption><strong>À regarder :</strong> les barres pleines sont des niveaux de prix, les barres hachurées ce qui est retiré à chaque étape ; le code travaille au niveau 2NET, pas au triple net.</figcaption>
+  </figure>
+  <details class="more"><summary>Le même exemple en tableau</summary><div class="inner"><div class="table-wrap"><table>
+    <thead><tr><th>Étape</th><th class="num">Montant</th><th>Statut dans le code</th></tr></thead>
+    <tbody>
+      <tr><td>Prix tarif</td><td class="num">2,00 €</td><td>non utilisé</td></tr>
+      <tr><td>Net (après remises facture)</td><td class="num">1,80 €</td><td>non utilisé</td></tr>
+      <tr><td>2NET (après ristournes)</td><td class="num">1,65 €</td><td><span class="b b-c">C</span> base de Consors ; PANN de Proxi proche <span class="b b-h">H</span></td></tr>
+      <tr><td>Triple net (après coopération)</td><td class="num">1,60 €</td><td><span class="b b-q">?</span> absent</td></tr>
+    </tbody>
+  </table></div></div></details>
+
+  <figure class="fig" id="fig-srp">
+    <p class="chart-title">Du prix de cession au prix en rayon, face au seuil de revente à perte <span class="invented">Exemple inventé</span></p>
+    <div class="fig-box">
+      <svg class="chart" viewBox="0 0 720 320" role="img" aria-labelledby="srp-t srp-d">
+        <title id="srp-t">Prix de cession, prix conseillé et seuil de revente à perte, exemple inventé</title>
+        <desc id="srp-d">2NET surbasé 1,70 €, prix de cession 1,89 € HT, PVC 2,64 € HT et 2,79 € TTC ; seuil de revente à perte du magasin 2,08 € HT, soit le prix de cession plus 10 %.</desc>
+        <line class="base" x1="40" y1="270" x2="700" y2="270"/>
+        <path class="bar" tabindex="0" data-tt="2NET surbasé : 1,65 € × (1 + 3 % de surbase) = 1,70 €" d="M110,270 V149.3 Q110,145.3 114,145.3 H170 Q174,145.3 174,149.3 V270 Z"/>
+        <path class="bar" tabindex="0" data-tt="Prix de cession : 1,89 € HT, ce que le magasin paie à Carrefour" d="M260,270 V135.4 Q260,131.4 264,131.4 H320 Q324,131.4 324,135.4 V270 Z"/>
+        <path class="bar" tabindex="0" data-tt="Prix conseillé hors taxes : 2,64 €" d="M410,270 V80.4 Q410,76.4 414,76.4 H470 Q474,76.4 474,80.4 V270 Z"/>
+        <path class="bar" tabindex="0" data-tt="Prix conseillé TTC : 2,79 € (TVA 5,5 %)" d="M560,270 V69.4 Q560,65.4 564,65.4 H620 Q624,65.4 624,69.4 V270 Z"/>
+        <line class="thr" x1="60" y1="117.5" x2="680" y2="117.5"/>
+        <rect x="60" y="109" width="620" height="17" fill="transparent" tabindex="0" data-tt="Seuil de revente à perte du magasin : 1,89 € × 1,10 = 2,08 € HT. Vendre en dessous est interdit."/>
+        <text class="thr-l" x="64" y="104">SRP magasin = prix de cession × 1,10 = 2,08 €</text>
+        <text class="val" x="142" y="137" text-anchor="middle">1,70 €</text>
+        <text class="val" x="332" y="150">1,89 €</text>
+        <text class="val" x="442" y="68" text-anchor="middle">2,64 €</text>
+        <text class="val" x="592" y="57" text-anchor="middle">2,79 €</text>
+        <text class="cat" text-anchor="middle"><tspan x="142" y="290">2NET</tspan><tspan x="142" y="306">surbasé</tspan></text>
+        <text class="cat" text-anchor="middle"><tspan x="292" y="290">Prix de cession</tspan><tspan x="292" y="306">HT</tspan></text>
+        <text class="cat" text-anchor="middle"><tspan x="442" y="290">Prix conseillé</tspan><tspan x="442" y="306">HT</tspan></text>
+        <text class="cat" text-anchor="middle"><tspan x="592" y="290">Prix conseillé</tspan><tspan x="592" y="306">TTC</tspan></text>
+      </svg>
+    </div>
+    <figcaption><strong>À regarder :</strong> la ligne pointillée est le plancher légal du magasin ; le prix conseillé hors taxes (2,64 €) doit rester au-dessus.</figcaption>
+  </figure>
+  <div class="two">
+    <div class="clair"><span class="clair-t">En clair</span><p>Comme un téléphone affiché 2 000 DH : avec la remise en caisse, le remboursement en fin d'année et l'argent reçu pour mettre la pub en vitrine, il t'a coûté 1 600 DH. Chaque « net » enlève une couche de réduction.</p></div>
+    <div class="clair"><span class="clair-t">La loi</span><p>Le <strong>SRP</strong> (seuil de revente à perte) interdit de vendre sous son prix d'achat. Depuis la loi EGalim, ce seuil est <strong>majoré de 10 %</strong> en alimentaire. Pour un magasin, le prix d'achat est le prix de cession : d'où « PC × 1,10 » <span class="b b-c">C</span>.<span class="src"><code>mcp-core/src/main/resources/application.yml:181</code> (<code>srp.ega-rate: 0.10</code>) · <code>mcp-core/.../CalculatedTransferPrice.java:132-152</code></span></p></div>
+  </div>
+  <p class="prose small muted">Deux catégories légales, <strong>EGA1</strong> et <strong>EGA2</strong>, changent le calcul : pour EGA2 (produits avec droits, comme l'alcool), les droits et la vignette sont exclus de la majoration <span class="b b-c">C</span>. Côté Proxi, la même contrainte apparaît sous la forme d'une marge minimale de 9,09 % (= 10 / 110) <span class="b b-c">C</span>.<span class="src"><code>mcp-proxi-backend/.../PricingConstant.java:6</code></span></p>
+</section>
+
+<section class="doc" id="f-parcours" data-toc="Proxi et Consors aujourd'hui">
+  <h2>Ce que font Proxi et Consors aujourd'hui</h2>
+  <h3>Tarification Proxi (PoC)</h3>
+  <figure class="fig" id="fig-proxi-parcours">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Parcours de l'analyste prix dans Tarification Proxi"><script type="text/x-mermaid">
+flowchart TB
+  N["Chaque matin à 7 h :<br/>nouveaux prix d'achat importés"] --> M["Matrice de tarification<br/>onglet Produits à tarifer"]
+  M --> T["Tri par plus forte évolution du PANN"]
+  T --> D["Panneau de détail<br/>photo, stock, marges, prix par enseigne"]
+  D --> Q{"Le prix recommandé<br/>convient ?"}
+  Q -->|oui| A["Accepter"]
+  Q -->|non| S["Saisir son propre prix"]
+  A --> E["Enregistrer<br/>statut TREATED"]
+  S --> E
+  CC["Centre de contrôles"] -->|"ordre et réglages des règles par région"| N
+  E -.-> X["Export vers les magasins<br/>non implémenté"]
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> l'humain garde le dernier mot (accepter ou corriger) ; la sortie des prix validés n'existe pas encore.</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Écran</th><th>Ce qu'on y fait</th><th>Règles métier trouvées</th></tr></thead>
+    <tbody>
+      <tr><td>Matrice de tarification</td><td>Revoir les produits nouveaux ou dont le prix d'achat change ; onglet Catalogue pour tout voir.</td><td>Trois cas : nouvelle référence, changement de PANN, changement de prix <span class="b b-c">C</span>. Tri par défaut : plus forte évolution du PANN <span class="b b-c">C</span>.<span class="src"><code>mcp-proxi-backend/.../RecommendationBuilder.java:245-263</code> · <code>.../SearchPricingRecommendationRequest.java:30-33</code></span></td></tr>
+      <tr><td>Panneau de détail</td><td>Photo, couverture de stock, marges actuelles et recommandées, prix par enseigne et rang.</td><td>Marge de détail sous 9,09 % affichée en rouge <span class="b b-c">C</span> ; enregistrement en dur pour la région 001 et Contact <span class="b b-c">C</span> ; sauvegarde « Tarification Enseignes » simulée <span class="b b-c">C</span>.<span class="src"><code>mcp-proxi-frontend/src/app/modules/pricing/</code></span></td></tr>
+      <tr><td>Centre de contrôles</td><td>Régler l'ordre des règles et leurs paramètres par région, niveau de rayon et marque.</td><td>La règle la plus précise gagne : famille, puis rayon, puis secteur, puis global ; bonus si la marque correspond <span class="b b-c">C</span>. <strong>Aucune règle n'est réglée par défaut</strong> <span class="b b-c">C</span>.<span class="src"><code>mcp-proxi-backend/.../JpaWorkflowRuleConfigurationProvider.java:72-129</code></span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Consors</h3>
+  <figure class="fig" id="fig-consors-parcours">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Parcours d'un gestionnaire dans Consors"><script type="text/x-mermaid">
+flowchart TB
+  L["Connexion SSO Carrefour"] --> B{"Admin ?"}
+  B -->|oui| BB["Choisir la bannière<br/>HYPER ou MARKET"]
+  B -->|non| H["HYPER par défaut"]
+  BB --> P["Consulter les prix de cession<br/>recherche, fiche produit, export"]
+  H --> P
+  P --> PA["Paramétrer<br/>surbase, clé, rangs, en 3 étapes"]
+  P --> IM["Importer des exceptions par EAN<br/>d'abord à blanc, puis pour de vrai"]
+  P --> AL["Traiter les alertes<br/>prix bloqués"]
+  AL -->|"un admin résout"| DIF["Le prix de cession est diffusé"]
+  P --> PI["Piloter la marge<br/>tableau de bord, carte des magasins"]
+  P --> SI["Simuler<br/>et si je changeais ce paramètre ?"]
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> une alerte bloque la diffusion d'un prix tant qu'un admin ne l'a pas résolue ; c'est le garde-fou humain de Consors.</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Écran</th><th>Règles métier trouvées</th></tr></thead>
+    <tbody>
+      <tr><td>Paramètres de prix</td><td>Le paramètre le plus précis l'emporte, comme des poupées russes : exception EAN + promo, exception EAN, article, sous-famille, famille, groupe, rayon, secteur, général <span class="b b-c">C</span>. Un paramétrage qui démarre aujourd'hui recalcule tous les prix de cession <span class="b b-c">C</span>.<span class="src"><code>consors-backend/.../PricingParamConstant.java:7-17</code> · <code>consors-frontend/.../pricing-param-confirmation-modal.component.html:29-33</code></span></td></tr>
+      <tr><td>Import d'exceptions</td><td>Fichier CSV ; EAN à 13 chiffres ; surbase et clé entre 0 et 1 ; date de début pas dans le passé ; mode « à blanc » par défaut <span class="b b-c">C</span>.<span class="src"><code>consors-backend/.../PricingOverrideValidator.java</code></span></td></tr>
+      <tr><td>Alertes</td><td>11 types : prix d'achat manquant, revente à perte, variation incohérente, prix de cession nul… ; vue sur 15 jours ; destinataires selon le rayon <span class="b b-c">C</span>.<span class="src"><code>mcp-core/.../AlertType.java</code> · <code>consors-backend/.../AlertTypesConfig.java:26-55</code></span></td></tr>
+      <tr><td>Pilotage</td><td>Quantités livrées, chiffre d'affaires au prix de vente et au prix de cession, marge de l'entrepôt, Top 10 des magasins qui s'écartent, carte <span class="b b-c">C</span>.<span class="src"><code>consors-frontend/.../pilotage-store.service.ts:165-175</code></span></td></tr>
+      <tr><td>Simulations</td><td>Période jusqu'à 366 jours, paramètres surchargés, inflation du prix d'achat et du prix de vente ; résultat : marge avant, après, écart <span class="b b-c">C</span>.<span class="src"><code>mcp-core/.../SimulationController.java:52-170</code></span></td></tr>
+      <tr><td>Admin</td><td>Historique des imports ; diagnostic « pourquoi ce produit n'est pas dans Consors ? » (11 raisons d'exclusion) <span class="b b-c">C</span>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc" id="f-algo" data-toc="Algorithme et simulation">
+  <h2>La recette du prix et le simulateur</h2>
+  <figure class="fig" id="fig-cycle">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Cycle de vie d'un prix"><script type="text/x-mermaid">
+flowchart LR
+  N["Négociation des achats"] --> D["Darwin<br/>prix d'achat, prix actuels"]
+  D --> R["Recette<br/>calcul automatique"]
+  R --> G{"Garde-fous<br/>SRP, variation anormale"}
+  G -->|"alerte"| H["Revue humaine"]
+  G -->|"ok"| H
+  S["Simulateur<br/>et si… ?"] -.-> H
+  H --> V["Validation"]
+  V --> DIF["Diffusion<br/>Phénix, magasins"]
+  DIF --> M["Mesure<br/>marges, volumes"]
+  M --> P["Ajustement des paramètres"]
+  P --> R
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> la boucle : la mesure des marges ramène à l'ajustement des paramètres, pas à une modification manuelle de chaque prix.</figcaption>
+  </figure>
+  <div class="two">
+    <div>
+      <h3>La recette Proxi</h3>
+      <ul class="facts">
+        <li><strong>Ingrédients</strong> : PANN (prix d'achat), prix actuels, marges actuelles, « prix marché » <span class="b b-q">?</span>, coefficients d'enseigne et de rang, marque.</li>
+        <li><strong>Le PANN change</strong> : on garde les mêmes marges de gros et de détail, et on recalcule les prix <span class="b b-c">C</span>.</li>
+        <li><strong>Nouveau produit</strong> : prix marché + 4 %, jamais sous le plancher légal ; part du magasin 34 % pour les marques nationales, 66 % sinon <span class="b b-c">C</span>.</li>
+        <li><strong>Arrondi</strong> : le dernier chiffre devient 0, 5 ou 9 (2,82 € devient 2,80 € ; 2,84 € devient 2,85 €) <span class="b b-c">C</span>.</li>
+        <li><strong>Protection</strong> : si l'arrondi fait baisser la marge du magasin, le prix de cession baisse d'un centime <span class="b b-c">C</span>.</li>
+      </ul>
+      <span class="src"><code>mcp-proxi-backend/src/main/java/com/carrefour/mcp/proxi/domain/pricing/rule/*</code> · <code>PricingConstant.java:8-9</code></span>
+    </div>
+    <div>
+      <h3>La recette Consors</h3>
+      <ul class="facts">
+        <li><strong>Ingrédients</strong> : 2NET, surbase, clé de distribution, rang, prix conseillé (Darwin ou Optiprice), taxes.</li>
+        <li>On majore le 2NET de la <strong>surbase</strong>, puis on partage la marge entre entrepôt et magasin selon la <strong>clé</strong> <span class="b b-c">C</span>.</li>
+        <li>Jamais sous le 2NET majoré, jamais sous 0,01 €, et règles EGalim pour les produits concernés <span class="b b-c">C</span>.</li>
+        <li>Une variation anormale <strong>bloque</strong> le prix et crée une alerte <span class="b b-c">C</span>.</li>
+      </ul>
+      <span class="src"><code>mcp-core/.../CalculatedTransferPrice.java:20-96</code> · <code>mcp-core/AGENTS.md:60</code></span>
+    </div>
+  </div>
+  <div class="clair"><span class="clair-t">En clair</span><p>L'<strong>algorithme</strong> est une recette de cuisine : des ingrédients (coûts, prix actuels), des étapes (garder la marge, arrondir) et des interdits (jamais sous le seuil légal). Le <strong>simulateur</strong> ressemble au simulateur de crédit d'une banque : on change un curseur (« et si la surbase passait à 4 % ? ») et on voit l'effet sur la marge, sans rien enregistrer.</p></div>
+  <p class="prose"><span class="b b-c">C</span> Ce qui n'existe pas encore : l'<strong>élasticité</strong> (combien de ventes en plus si le prix baisse) et les <strong>relevés de prix des concurrents</strong>. Les simulations raisonnent à volumes constants.</p>
+</section>
+
+<section class="doc" id="f-roadmap" data-toc="Où va le produit">
+  <h2>Où va le produit</h2>
+  <figure class="fig" id="fig-roadmap">
+    <div class="fig-box"><div class="mermaid" role="img" aria-label="Feuille de route : connu, en cours, à décider"><script type="text/x-mermaid">
+flowchart LR
+  subgraph AUJ["Aujourd'hui · connu"]
+    A1["Proxi PoC<br/>région 001, Contact pivot"]
+    A2["Consors<br/>dev et recette, HYPER et MARKET"]
+  end
+  subgraph ENC["En cours · branches"]
+    B1["PANN national BCP<br/>AMON-860"]
+    B2["Stock et couverture<br/>AMON-863"]
+    B3["Promotions dans le calcul<br/>AMON-867"]
+  end
+  subgraph DEC["À décider"]
+    C1["Fusion avec la tarification"]
+    C2["Sortie des prix validés"]
+    C3["Autres régions"]
+    C4["Mise en production de Proxi"]
+  end
+  subgraph CIB["Cible · hypothèse"]
+    D1["Un outil de tarification unique<br/>proximité + hyper + market"]
+  end
+  AUJ --> ENC --> DEC --> CIB
+</script></div></div>
+    <figcaption><strong>À regarder :</strong> la colonne « À décider » : ces quatre choix conditionnent la suite, et aucun n'est tranché dans le code.</figcaption>
+  </figure>
+  <ul class="facts prose">
+    <li><span class="b b-c">C</span> Proxi est un PoC, à fusionner avec un projet de tarification (réunion du 08/12/2026).</li>
+    <li><span class="b b-c">C</span> Les promotions sont déjà importées mais pas encore utilisées dans le calcul.<span class="src"><code>mcp-proxi-workspace/openspec/changes/archive/2026-11-30-import-product-promotions/design.md:19-21</code></span></li>
+    <li><span class="b b-h">H</span> Le « projet tarification » pourrait être Consors : même vocabulaire (prix de cession, 2NET, EGalim), même équipe, mais deux moteurs différents aujourd'hui.</li>
+    <li><span class="b b-q">?</span> Où partent les prix validés de Proxi (le statut « exporté » existe mais n'est jamais utilisé).</li>
+  </ul>
+</section>
+
+<section class="doc" id="f-kpi" data-toc="Indicateurs métier">
+  <h2>Ce qu'on mesure</h2>
+  <div class="kpi-row" aria-label="Exemple inventé">
+    <div class="kpi"><div class="v">12,7 %</div><div class="l">marge de gros sur le yaourt d'exemple <span class="invented">inventé</span></div></div>
+    <div class="kpi"><div class="v">28,4 %</div><div class="l">marge de détail du magasin <span class="invented">inventé</span></div></div>
+    <div class="kpi"><div class="v">+3,1 %</div><div class="l">évolution du PANN qui place le produit en tête de la matrice <span class="invented">inventé</span></div></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Indicateur</th><th>En clair</th><th>Calcul</th><th>Où</th></tr></thead>
+    <tbody>
+      <tr><td>Marge de gros</td><td>Ce que gagne l'entrepôt Carrefour en revendant au magasin</td><td>(prix de cession − prix d'achat) ÷ prix de cession <span class="b b-c">C</span></td><td>Proxi, Consors</td></tr>
+      <tr><td>Marge de détail</td><td>Ce que gagne le magasin en revendant au client</td><td>(prix de vente HT − prix de cession) ÷ prix de vente HT <span class="b b-c">C</span></td><td>Proxi, Consors</td></tr>
+      <tr><td>Marge consolidée</td><td>Les deux marges ensemble : ce que gagne tout le groupe sur le produit</td><td>marge de gros + marge de détail <span class="b b-c">C</span></td><td>Consors (pilotage)</td></tr>
+      <tr><td>Marge théorique / réelle</td><td>Ce qu'on aurait dû gagner au prix conseillé, contre ce qu'on a vraiment gagné</td><td>écart magasin = marge livrée − marge théorique <span class="b b-c">C</span></td><td>Consors (Top 10)</td></tr>
+      <tr><td>Chiffre d'affaires</td><td>Total des ventes, au prix de vente et au prix de cession</td><td>quantités × prix <span class="b b-c">C</span></td><td>Consors (pilotage)</td></tr>
+      <tr><td>Évolution du PANN</td><td>De combien le prix d'achat a bougé</td><td>(PANN − PANN précédent) ÷ PANN précédent <span class="b b-c">C</span></td><td>Proxi (tri de la matrice)</td></tr>
+      <tr><td>Couverture de stock</td><td>Combien de jours le stock va durer</td><td>stock ÷ ventes moyennes par jour <span class="b b-c">C</span></td><td>Proxi (détail)</td></tr>
+      <tr><td>Alertes</td><td>Nombre de prix suspects en attente, transmis, résolus</td><td>compteurs sur 15 jours <span class="b b-c">C</span></td><td>Consors</td></tr>
+      <tr><td>Image prix, indice de prix, ruptures, élasticité</td><td>Ce que pensent les clients, comparaison aux concurrents, produits absents, effet du prix sur les ventes</td><td>non calculés aujourd'hui <span class="b b-q">?</span></td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <div class="clair"><span class="clair-t">Taux de marque</span><p>Les deux applications divisent la marge par le <strong>prix de vente</strong> (« taux de marque »), pas par le prix d'achat (« taux de marge »). Sur 1,00 € acheté et revendu 1,25 €, le taux de marque est 20 %, le taux de marge 25 %. Bien préciser lequel on cite en réunion.<span class="src"><code>mcp-proxi-backend/.../RetailPrices.java:26-66</code></span></p></div>
+</section>
+
+<section class="doc" id="f-glossaire" data-toc="Glossaire métier">
+  <h2>Glossaire métier</h2>
+  <div class="gl-search"><label class="small muted" for="gl-f">Chercher</label><input id="gl-f" type="search" placeholder="ex. PANN, surbase, franchise" data-gl-input="gl-f-list" autocomplete="off"><span class="gl-count small muted"></span></div>
+  <div>
+  <dl class="gl-list" id="gl-f-list">
+    <div class="gl-item"><dt>Prix tarif</dt><dd>Prix catalogue du fournisseur, avant toute remise.</dd><dd class="ana">L'étiquette avant les soldes. Ex. 2,00 €.</dd></div>
+    <div class="gl-item"><dt>Net</dt><dd>Prix après les remises inscrites sur la facture.</dd><dd class="ana">Le prix après la remise en caisse. Ex. 1,80 €.</dd></div>
+    <div class="gl-item"><dt>2NET (deux-net)</dt><dd>Prix d'achat après les ristournes de fin d'année ; base des calculs de Consors.</dd><dd class="ana">Le prix après le remboursement de fin d'année. Ex. 1,65 €.</dd></div>
+    <div class="gl-item"><dt>Triple net</dt><dd>Prix après la coopération commerciale (mise en avant payée par le fournisseur). Absent du code.</dd><dd class="ana">Le coût réel, une fois la pub en vitrine payée. Ex. 1,60 €.</dd></div>
+    <div class="gl-item"><dt>PANN</dt><dd>Prix d'achat net-net, hors vignette, base des calculs de Proxi. Sigle exact à confirmer.</dd><dd class="ana">Le « vrai » prix d'achat utilisé par la recette Proxi.</dd></div>
+    <div class="gl-item"><dt>Prix de cession (PC)</dt><dd>Prix auquel l'entrepôt Carrefour revend un produit au magasin.</dd><dd class="ana">Le prix du grossiste à l'épicier. Ex. 1,89 € HT.</dd></div>
+    <div class="gl-item"><dt>PVC</dt><dd>Prix de vente consommateur conseillé par Carrefour ; le franchisé reste libre.</dd><dd class="ana">Le prix « conseillé » imprimé sur certains emballages. Ex. 2,79 € TTC.</dd></div>
+    <div class="gl-item"><dt>SRP</dt><dd>Seuil de revente à perte : prix sous lequel la loi interdit de vendre, majoré de 10 % en alimentaire.</dd><dd class="ana">La ligne rouge du parking : on ne la franchit pas.</dd></div>
+    <div class="gl-item"><dt>EGalim, EGA1, EGA2</dt><dd>Loi qui relève le SRP de 10 % ; EGA1 et EGA2 sont deux façons de l'appliquer selon le produit.</dd></div>
+    <div class="gl-item"><dt>Surbase</dt><dd>Majoration appliquée au prix d'achat avant de calculer le prix de cession.</dd><dd class="ana">La commission du grossiste. Ex. 3 %.</dd></div>
+    <div class="gl-item"><dt>Clé de répartition</dt><dd>Part de la marge laissée au magasin.</dd><dd class="ana">Le partage de l'addition entre deux amis. Ex. 66 % pour le magasin.</dd></div>
+    <div class="gl-item"><dt>Rang tarifaire</dt><dd>Grille de prix (A, B, C) à laquelle un magasin est rattaché.</dd><dd class="ana">Deux stations-service d'une même marque, prix différents selon l'emplacement.</dd></div>
+    <div class="gl-item"><dt>Enseigne</dt><dd>Nom commercial d'un format de magasin : City, Express, Contact…</dd></div>
+    <div class="gl-item"><dt>Bannière</dt><dd>Dans Consors, le périmètre HYPER ou MARKET, avec ses propres paramètres.</dd></div>
+    <div class="gl-item"><dt>Enseigne pivot</dt><dd>Contact : la seule dont Proxi calcule le prix ; les autres en sont déduites.</dd></div>
+    <div class="gl-item"><dt>Franchise</dt><dd>Un commerçant indépendant exploite le magasin sous le nom Carrefour.</dd><dd class="ana">Un hanout qui a le droit d'afficher « Carrefour ».</dd></div>
+    <div class="gl-item"><dt>Redevance</dt><dd>Somme que le franchisé verse à Carrefour pour utiliser l'enseigne.</dd></div>
+    <div class="gl-item"><dt>Centrale d'achat</dt><dd>Équipe qui négocie avec les fournisseurs pour tous les magasins.</dd></div>
+    <div class="gl-item"><dt>Taux de marque</dt><dd>Marge divisée par le prix de vente HT ; c'est ce que calculent Proxi et Consors.</dd></div>
+    <div class="gl-item"><dt>Taux de marge</dt><dd>Marge divisée par le prix d'achat.</dd></div>
+    <div class="gl-item"><dt>Marge de gros</dt><dd>Gain de l'entrepôt entre prix d'achat et prix de cession.</dd></div>
+    <div class="gl-item"><dt>Marge de détail</dt><dd>Gain du magasin entre prix de cession et prix de vente.</dd></div>
+    <div class="gl-item"><dt>Marge arrière</dt><dd>Argent reçu des fournisseurs après coup (ristournes, coopération). Absente du code.</dd></div>
+    <div class="gl-item"><dt>EAN</dt><dd>Le code-barres à 13 chiffres d'un produit.</dd></div>
+    <div class="gl-item"><dt>IFLS</dt><dd>Identifiant interne d'un article logistique ; un EAN peut en regrouper plusieurs.</dd></div>
+    <div class="gl-item"><dt>MDC, MN, premier prix</dt><dd>Marque Carrefour, marque nationale (ex. un grand fabricant), gamme la moins chère.</dd></div>
+    <div class="gl-item"><dt>Économat</dt><dd>Fournitures (sacs, consommables) revendues au magasin à prix coûtant.</dd></div>
+    <div class="gl-item"><dt>Vignette, droits</dt><dd>Taxes spécifiques à certains produits (alcools, tabac).</dd></div>
+    <div class="gl-item"><dt>Box</dt><dd>Coffret promotionnel composé de plusieurs produits.</dd></div>
+    <div class="gl-item"><dt>Promo</dt><dd>Période de prix spécial, avec son propre prix d'achat et son propre SRP.</dd></div>
+    <div class="gl-item"><dt>Assortiment</dt><dd>Liste des produits vendus par un magasin.</dd></div>
+    <div class="gl-item"><dt>Couverture de stock</dt><dd>Nombre de jours que le stock va durer au rythme actuel des ventes.</dd></div>
+    <div class="gl-item"><dt>Rupture</dt><dd>Produit absent du rayon, donc vente perdue.</dd></div>
+    <div class="gl-item"><dt>Élasticité</dt><dd>À quel point les ventes changent quand le prix change. Non calculée aujourd'hui.</dd></div>
+    <div class="gl-item"><dt>Image prix</dt><dd>Ce que les clients pensent des prix d'une enseigne.</dd></div>
+    <div class="gl-item"><dt>Recommandation</dt><dd>Prix proposé par Proxi, que l'analyste accepte ou corrige.</dd></div>
+    <div class="gl-item"><dt>Alerte</dt><dd>Prix suspect repéré par Consors, qui bloque sa diffusion.</dd></div>
+    <div class="gl-item"><dt>Simulation</dt><dd>Calcul « et si… » sans rien enregistrer.</dd><dd class="ana">Le simulateur de crédit d'une banque.</dd></div>
+    <div class="gl-item"><dt>Algorithme</dt><dd>Suite de règles qui calcule un prix.</dd><dd class="ana">Une recette de cuisine.</dd></div>
+    <div class="gl-item"><dt>Darwin</dt><dd>La grande base de données de Carrefour (produits, prix, stocks).</dd></div>
+    <div class="gl-item"><dt>Optiprice</dt><dd>Outil qui propose des prix de vente optimisés, utilisé par Consors.</dd></div>
+    <div class="gl-item"><dt>Phénix</dt><dd>Système qui reçoit les prix de cession publiés par Consors.</dd></div>
+    <div class="gl-item"><dt>PoC</dt><dd>Prototype qui sert à prouver qu'une idée marche avant d'investir.</dd></div>
+    <div class="gl-item"><dt>Consors, CPB</dt><dd>Sens inconnu à ce jour : à demander.</dd></div>
+  </dl>
+  <p class="gl-empty">Aucun terme ne correspond. Essaie un mot plus court.</p>
+  </div>
+</section>
+
+<section class="doc" id="f-questions" data-toc="Questions métier ouvertes">
+  <h2>Questions métier ouvertes</h2>
+  <p><button class="btn" type="button" data-copy-all="q-metier">Copier toutes les questions</button></p>
+  <ol class="qlist" id="q-metier">
+    <li><span><span class="q-text">Que signifient « Consors » et « CPB » ?</span><span class="who">PO, Jamal</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Quelle est la définition maison du PANN (sigle, étages de remises inclus) et quel lien avec le 2NET de Consors ?</span><span class="who">équipe prix</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Le triple net est-il utilisé quelque part dans la décision de prix ?</span><span class="who">équipe prix</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Qu'est-ce que le « prix marché T8 » utilisé pour les nouvelles références de Proxi ?</span><span class="who">David</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Qui sont exactement les utilisateurs de Proxi et de Consors (analystes prix, contrôle de gestion, animateurs réseau) ?</span><span class="who">PO</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Que doit prouver le PoC Proxi, et avec quels indicateurs de succès ?</span><span class="who">PO</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Où partent les prix validés dans Proxi, et comment arrivent-ils chez les franchisés ?</span><span class="who">PO, David</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Pourquoi les enseignes Proxi, Montagne et 8 à Huit sont-elles exclues aujourd'hui ? Quand les autres régions que 001 arrivent-elles ?</span><span class="who">PO</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Les coefficients City ×1,05 et Express ×1,10 sont-ils une règle métier officielle ?</span><span class="who">équipe prix</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">La « fusion avec la tarification » désigne-t-elle Consors ? Les prix de proximité doivent-ils suivre les mêmes règles que HYPER et MARKET ?</span><span class="who">PO</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Les relevés de prix des concurrents et l'élasticité sont-ils prévus dans la feuille de route ?</span><span class="who">PO</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+    <li><span><span class="q-text">Quelles sont les valeurs habituelles de surbase et de clé de distribution, et qui a le droit de les changer ?</span><span class="who">gestionnaires Consors</span></span><button class="btn" type="button" data-copy>Copier</button></li>
+  </ol>
+</section>
+
+</main>
+</div>
+<script type="module">
+// Onboarding Carrefour MCP · script commun (module ES, inliné par build.mjs)
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+
+const KEY = 'mcp-onboarding-theme';
+const root = document.documentElement;
+const cssVar = (n) => getComputedStyle(root).getPropertyValue(n).trim();
+
+/* ---------- Mermaid ---------- */
+const diagrams = [...document.querySelectorAll('.mermaid')];
+diagrams.forEach((d) => {
+  const s = d.querySelector('script[type="text/x-mermaid"]');
+  d.dataset.src = (s ? s.textContent : d.textContent).trim();
+});
+
+function mermaidConfig() {
+  const dark = root.dataset.theme !== 'light';
+  return {
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme: 'base',
+    fontFamily: '"Atkinson Hyperlegible", "Segoe UI", sans-serif',
+    themeVariables: {
+      darkMode: dark,
+      fontSize: '15px',
+      background: cssVar('--surface'),
+      primaryColor: cssVar('--surface-2'),
+      primaryTextColor: cssVar('--text'),
+      primaryBorderColor: cssVar('--muted'),
+      secondaryColor: cssVar('--surface'),
+      tertiaryColor: cssVar('--surface'),
+      lineColor: cssVar('--muted'),
+      textColor: cssVar('--text'),
+      mainBkg: cssVar('--surface-2'),
+      nodeBorder: cssVar('--muted'),
+      clusterBkg: cssVar('--surface'),
+      clusterBorder: cssVar('--line'),
+      edgeLabelBackground: cssVar('--surface'),
+      titleColor: cssVar('--text'),
+      actorBkg: cssVar('--surface-2'),
+      actorBorder: cssVar('--muted'),
+      actorTextColor: cssVar('--text'),
+      actorLineColor: cssVar('--line'),
+      signalColor: cssVar('--text'),
+      signalTextColor: cssVar('--text'),
+      labelBoxBkgColor: cssVar('--surface-2'),
+      labelBoxBorderColor: cssVar('--muted'),
+      labelTextColor: cssVar('--text'),
+      loopTextColor: cssVar('--text'),
+      noteBkgColor: cssVar('--tag'),
+      noteTextColor: '#1A1400',
+      noteBorderColor: cssVar('--tag'),
+      sequenceNumberColor: dark ? '#0E1A2B' : '#FFFFFF',
+    },
+    flowchart: { htmlLabels: true, curve: 'basis', padding: 12 },
+    sequence: { mirrorActors: false, showSequenceNumbers: false, useMaxWidth: true },
+  };
+}
+
+/* Un schéma trop large ne descend pas sous 72 % de sa taille réelle :
+   au-delà, il défile horizontalement plutôt que de rendre le texte illisible. */
+function fitDiagram(d) {
+  const svg = d.querySelector('svg');
+  const vb = svg && svg.viewBox && svg.viewBox.baseVal;
+  if (!vb || !vb.width) return;
+  const min = Math.round(vb.width * 0.72);
+  svg.style.minWidth = min + 'px';
+  d.style.minWidth = min + 'px';
+}
+
+let renderRun = 0;
+async function renderDiagrams() {
+  const run = ++renderRun;
+  mermaid.initialize(mermaidConfig());
+  for (const [i, d] of diagrams.entries()) {
+    if (run !== renderRun) return;
+    try {
+      const { svg } = await mermaid.render(`mmd-${run}-${i}`, d.dataset.src);
+      d.innerHTML = svg;
+      d.dataset.done = 'ok';
+      fitDiagram(d);
+    } catch (e) {
+      d.innerHTML = '';
+      const p = document.createElement('p');
+      p.className = 'muted';
+      p.textContent = 'Schéma non rendu : ' + (e && e.message ? e.message : e);
+      d.append(p);
+      d.dataset.done = 'error';
+      console.error('Mermaid', d.closest('figure')?.id || i, e);
+    }
+  }
+}
+
+/* ---------- Thème ---------- */
+function applyTheme(t) {
+  root.dataset.theme = t;
+  try { localStorage.setItem(KEY, t); } catch (e) { /* fichier local sans stockage */ }
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+    b.textContent = t === 'dark' ? 'Thème clair' : 'Thème sombre';
+    b.setAttribute('aria-pressed', String(t === 'light'));
+  });
+}
+document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
+  b.addEventListener('click', () => { applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light'); renderDiagrams(); }));
+applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
+
+/* ---------- Sommaire collant ---------- */
+const toc = document.querySelector('.toc');
+const links = [...document.querySelectorAll('.toc nav a')];
+document.querySelector('.menu-btn')?.addEventListener('click', (e) => {
+  const open = toc.classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded', String(open));
+});
+links.forEach((a) => a.addEventListener('click', () => toc.classList.remove('open')));
+if ('IntersectionObserver' in window) {
+  const byId = new Map(links.map((a) => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) {
+        links.forEach((a) => a.classList.remove('active'));
+        byId.get(en.target.id)?.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('section.doc[id]').forEach((s) => io.observe(s));
+}
+
+/* ---------- Glossaire ---------- */
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+document.querySelectorAll('[data-gl-input]').forEach((input) => {
+  const box = document.getElementById(input.dataset.glInput);
+  const items = [...box.querySelectorAll('.gl-item')];
+  const empty = box.parentElement.querySelector('.gl-empty');
+  const count = input.parentElement.querySelector('.gl-count');
+  const update = () => {
+    const q = norm(input.value.trim());
+    let n = 0;
+    items.forEach((it) => { const hit = !q || norm(it.textContent).includes(q); it.hidden = !hit; if (hit) n++; });
+    if (empty) empty.style.display = n ? 'none' : 'block';
+    if (count) count.textContent = `${n} terme${n > 1 ? 's' : ''}`;
+  };
+  input.addEventListener('input', update);
+  update();
+});
+
+/* ---------- Copier ---------- */
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.append(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  }
+}
+function flash(btn, ok) {
+  const label = btn.textContent;
+  btn.textContent = ok ? 'Copié' : 'Copie impossible';
+  btn.classList.toggle('copy-ok', ok);
+  setTimeout(() => { btn.textContent = label; btn.classList.remove('copy-ok'); }, 1600);
+}
+document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+  const el = btn.closest('li')?.querySelector('.q-text');
+  flash(btn, await copyText(el ? el.textContent.trim() : btn.dataset.copy));
+}));
+document.querySelectorAll('[data-copy-all]').forEach((btn) => btn.addEventListener('click', async () => {
+  const list = document.getElementById(btn.dataset.copyAll);
+  const text = [...list.querySelectorAll('.q-text')].map((q, i) => `${i + 1}. ${q.textContent.trim()}`).join('\n');
+  flash(btn, await copyText(text));
+}));
+
+/* ---------- Info-bulles des graphiques ---------- */
+const tt = document.createElement('div');
+tt.className = 'chart-tt'; tt.setAttribute('role', 'status');
+document.body.append(tt);
+const place = (x, y) => {
+  const w = tt.offsetWidth, h = tt.offsetHeight;
+  tt.style.left = Math.min(window.innerWidth - w - 8, x + 14) + 'px';
+  tt.style.top = Math.max(8, y - h - 12) + 'px';
+};
+document.querySelectorAll('[data-tt]').forEach((m) => {
+  m.addEventListener('pointerenter', (e) => { tt.textContent = m.dataset.tt; tt.classList.add('on'); place(e.clientX, e.clientY); });
+  m.addEventListener('pointermove', (e) => place(e.clientX, e.clientY));
+  m.addEventListener('pointerleave', () => tt.classList.remove('on'));
+  m.addEventListener('focus', () => { const r = m.getBoundingClientRect(); tt.textContent = m.dataset.tt; tt.classList.add('on'); place(r.left + r.width / 2, r.top); });
+  m.addEventListener('blur', () => tt.classList.remove('on'));
+});
+
+/* Lancement */
+if (document.fonts && document.fonts.ready) { document.fonts.ready.then(renderDiagrams); } else { renderDiagrams(); }
+
+</script>
+</body>
+</html>
