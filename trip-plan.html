@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budapest, Vienna and New Year in Prague: trip plan</title>
+<style>
+/* Palette taken from European station posters: departures are printed on yellow.
+   Yellow therefore means one thing on this page: you are leaving somewhere. */
+:root{
+  --yellow:#FFD21F;
+  --ink:#14263D;
+  --ink-soft:#4A5B70;
+  --snow:#EDF2F6;
+  --paper:#FFFFFF;
+  --rule:#CBD6E0;
+  --paris:#5F7186;
+  --budapest:#0F7B5F;
+  --prague:#2459A9;
+  --vienna:#C8102E;
+  --home:#14263D;
+  --sign:"Bahnschrift","DIN Alternate","DIN 2014","Roboto Condensed","Arial Narrow",Arial,sans-serif;
+  --text:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  --wrap:68rem;
+  color-scheme:light;
+}
+*,::before,::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:3.4rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.55 var(--text)}
+h1,h2,h3,p,ul,ol,table{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--prague);outline-offset:3px}
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:1.25rem}
+
+/* Hero */
+.hero{background:var(--yellow)}
+.hero .wrap{display:grid;gap:1.5rem;padding-block:2.25rem 1.5rem}
+h1{font:600 clamp(2.6rem,10.5vw,4.9rem)/.98 var(--sign);letter-spacing:-.01em;text-wrap:balance}
+.hero-text{align-self:center}
+.hero-text p{margin-top:1.1rem;max-width:34ch;font-size:1.1875rem;line-height:1.45}
+.hero-text .when{font-weight:600}
+.map{width:100%;height:auto;display:block;max-width:34rem;justify-self:center}
+.map text{font-family:var(--sign);fill:var(--ink)}
+.map .city{font-size:23px;font-weight:600}
+.map .nights{font-size:16px}
+.map .small{font-size:18px;font-weight:600}
+.map .leg{font-size:16px}
+.map .rail{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.map .air{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-dasharray:3 9;stroke-linecap:round}
+.map .local{stroke-width:3.5}
+.map .stop{fill:var(--paper);stroke-width:8}
+.map a{cursor:pointer}
+.map a:hover .city,.map a:focus-visible .city{text-decoration:underline}
+
+/* Section links */
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}
+nav ul{display:flex;gap:clamp(1rem,5vw,2.25rem)}
+nav a{display:block;padding:.95rem 0 .85rem;font:600 1.0625rem/1.2 var(--sign);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+nav a:hover{border-bottom-color:var(--ink)}
+
+/* Visa notice */
+.stopfirst{background:var(--ink);color:#fff}
+.stopfirst .wrap{padding-block:1.6rem;display:grid;gap:.5rem}
+.stopfirst h2{font:600 1.5rem/1.2 var(--sign)}
+.stopfirst p{max-width:68ch}
+.settle{display:grid;gap:.8rem}
+
+section{padding-block:3.25rem}
+section>.wrap>h2{font:600 clamp(1.9rem,6vw,2.6rem)/1.1 var(--sign)}
+.lede{margin-top:.6rem;max-width:62ch;color:var(--ink-soft)}
+
+/* Days */
+.days{margin-top:2rem}
+.day{display:grid;grid-template-columns:3.3rem 1.4rem minmax(0,1fr);column-gap:.6rem;--a:var(--home);--b:var(--a);scroll-margin-top:1rem}
+.day[data-in=paris]{--a:var(--paris)}
+.day[data-to=paris]{--b:var(--paris)}
+.day[data-in=budapest]{--a:var(--budapest)}
+.day[data-in=prague]{--a:var(--prague)}
+.day[data-in=vienna]{--a:var(--vienna)}
+.day[data-to=budapest]{--b:var(--budapest)}
+.day[data-to=prague]{--b:var(--prague)}
+.day[data-to=vienna]{--b:var(--vienna)}
+.day[data-to=home]{--b:var(--home)}
+.date{text-align:right;font-family:var(--sign);line-height:1}
+.date b{display:block;font-size:2.6rem;font-weight:600}
+.date span{display:block;margin-top:.25rem;font-size:1rem;color:var(--ink-soft)}
+.line{position:relative;background:linear-gradient(var(--a) 50%,var(--b) 50%) center/8px 100% no-repeat}
+.line::before{content:"";position:absolute;left:50%;top:.55rem;width:27px;height:27px;transform:translateX(-50%);border-radius:50%;background:var(--paper);border:6px solid var(--a)}
+.day:first-child .line{background-size:8px calc(100% - 1rem);background-position:center bottom}
+.day:last-child .line{background:linear-gradient(var(--a),var(--a)) center top/8px 1rem no-repeat}
+.body{padding-bottom:2.6rem;max-width:40rem}
+.day:last-child .body{padding-bottom:0}
+.body h3{font:600 1.55rem/1.2 var(--sign);padding-top:.35rem}
+.body .now{display:inline-block;margin-left:.5rem;padding:.1rem .5rem;background:var(--ink);color:#fff;font-size:1rem;vertical-align:.15em}
+.body ul{margin-top:.7rem;display:grid;gap:.5rem}
+.body li{padding-left:1.1rem;position:relative}
+.body li::before{content:"";position:absolute;left:0;top:.66em;width:.45rem;height:.45rem;background:var(--a)}
+.leg~ul li::before{background:var(--b)}
+.sleep{margin-top:.8rem;color:var(--ink-soft)}
+.sleep strong{color:var(--ink);font-weight:600}
+
+/* A departure */
+.leg{margin-top:.9rem;background:var(--yellow);padding:.9rem 1rem .85rem;display:grid;grid-template-columns:auto minmax(2rem,1fr) auto;align-items:center;column-gap:.8rem}
+.leg div{font-family:var(--sign);line-height:1.1}
+.leg b{display:block;font-size:1.75rem;font-weight:600;font-variant-numeric:tabular-nums}
+.leg div span{font-size:1.0625rem}
+.leg .arr{text-align:right}
+.leg .dur{white-space:nowrap;text-align:center;font-size:1rem;border-bottom:3px solid var(--ink);padding-bottom:.25rem;margin-bottom:.9rem}
+.leg.fly .dur{border-bottom-style:dotted}
+.leg p{grid-column:1/-1;margin-top:.5rem;font-size:1rem}
+
+/* Bookings */
+#bookings{background:var(--snow)}
+.tally{margin-top:1.4rem;max-width:46rem}
+.tally p{font:600 1.35rem/1.3 var(--sign)}
+.track{margin-top:.5rem;height:12px;background:#CFDAE4}
+.track i{display:block;height:100%;width:0;background:var(--budapest);transition:width .35s ease}
+.books{margin-top:1.6rem;max-width:54rem;background:var(--paper);counter-reset:n}
+.books li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:1rem;align-items:start;padding:1rem;border-bottom:1px solid var(--rule)}
+.books li:last-child{border-bottom:0}
+.books input{width:1.6rem;height:1.6rem;margin:.1rem 0 0;accent-color:var(--budapest);cursor:pointer}
+.books label{font-weight:600;cursor:pointer;display:block}
+.books p{font-size:1rem;color:var(--ink-soft)}
+.books .go{display:inline-block;margin-top:.35rem;font-weight:600;font-size:1rem;padding-block:.2rem}
+.books .price{font:600 1.35rem/1.35 var(--sign);font-variant-numeric:tabular-nums;text-align:right}
+.books li.done label{text-decoration:line-through;text-decoration-thickness:1px;color:var(--ink-soft)}
+
+/* Budget */
+.bar{margin-top:1.8rem;display:flex;gap:2px;height:3.25rem}
+.bar i{display:block}
+.k-real{background:var(--ink)}
+.k-est{background:repeating-linear-gradient(135deg,#7F93A8 0 6px,#A9B8C7 6px 12px)}
+.limit{margin-top:3.6rem;position:relative}
+.limit .bar{margin-top:0}
+.mark{position:absolute;top:-1.9rem;bottom:-.5rem;left:calc(2500/3261*100%);border-left:4px solid var(--vienna)}
+.mark span{position:absolute;right:.5rem;top:-.2rem;white-space:nowrap;font:600 1.15rem/1.2 var(--sign)}
+.key{margin-top:1.4rem;display:flex;flex-wrap:wrap;gap:.6rem 2rem}
+.key li{display:grid;grid-template-columns:1.1rem auto;column-gap:.6rem;align-items:center}
+.key i{width:1.1rem;height:1.1rem}
+.key b{font:600 1.25rem/1 var(--sign)}
+.money{margin-top:2rem;width:100%;max-width:46rem;border-collapse:collapse}
+.money caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.money th,.money td{text-align:left;padding:.55rem 0;border-bottom:1px solid var(--rule);font-weight:400;vertical-align:baseline}
+.money td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:1rem}
+.money .group th{padding-top:1.5rem;font:600 1.25rem/1.2 var(--sign)}
+.money .group td{font:600 1.25rem/1.2 var(--sign)}
+.money .sum th,.money .sum td{border-bottom:0;border-top:3px solid var(--ink);padding-top:.8rem;font:600 1.6rem/1.2 var(--sign)}
+
+#cut{margin-top:3rem;scroll-margin-top:1rem}
+.sub{font:600 1.6rem/1.2 var(--sign)}
+#cut .money{margin-top:1.2rem}
+
+/* Good to know */
+#know{background:var(--snow)}
+.notes{margin-top:1.8rem;display:grid;gap:1.8rem 3rem}
+.notes h3{font:600 1.3rem/1.25 var(--sign)}
+.notes p{margin-top:.3rem;max-width:56ch}
+footer{padding-block:2rem 3rem;font-size:1rem;color:var(--ink-soft)}
+footer p{max-width:72ch}
+footer p+p{margin-top:.6rem}
+
+@media (min-width:52rem){
+  .hero .wrap{grid-template-columns:1fr 1.05fr;gap:2.5rem;padding-block:3rem 2.5rem}
+  .stopfirst .wrap{grid-template-columns:20rem 1fr;column-gap:2.5rem;align-items:start}
+  .day{grid-template-columns:5.5rem 2rem minmax(0,1fr);column-gap:1.4rem}
+  .date b{font-size:3.4rem}
+  .notes{grid-template-columns:1fr 1fr}
+}
+@media (max-width:26rem){
+  .books li{column-gap:.75rem;padding:1rem .8rem}
+  .leg{padding-inline:.7rem;column-gap:.5rem}
+  .leg div span{font-size:1rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track i{transition:none}}
+@media print{
+  nav{display:none}
+  section{padding-block:1.5rem}
+  .day,.books li,.notes>div{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <h1>Budapest, Vienna and New Year in Prague</h1>
+      <p class="when">24 December to 1 January, starting in Paris, for two adults and a 2-year-old</p>
+      <p>About €3,260 for the three of you. That is €760 over your €2,500. <a href="#cut">See how to cut it</a> to about €2,850.</p>
+    </div>
+
+    <svg class="map" viewBox="0 0 412 356" role="group" aria-label="Route map. Casablanca to Paris by plane, Paris to Budapest by plane, Budapest to Vienna and Vienna to Prague by train, then a flight home from Prague to Casablanca.">
+      <path class="air" d="M80 322V170"/>
+      <path class="air" d="M80 165H142Q152 165 159 172L219 232Q227 240 238 240H290"/>
+      <path class="rail" d="M290 240V147"/>
+      <path class="rail" d="M290 147L205 62"/>
+      <path class="air" d="M205 62H58Q28 62 28 92V300Q28 330 58 330H80"/>
+
+      <text class="leg" x="96" y="222">24 Dec, 05:00</text>
+      <text class="leg" x="228" y="266" text-anchor="middle">25 Dec, 09:15</text>
+      <text class="leg" x="305" y="207">27 Dec, 2 h 34</text>
+      <text class="leg" x="264" y="100">29 Dec, 4 h 13</text>
+      <text class="leg" x="66" y="85">1 Jan, 09:50</text>
+
+      <circle cx="80" cy="330" r="7" fill="#fff" stroke="#14263D" stroke-width="5"/>
+      <text class="small" x="98" y="337">Casablanca</text>
+
+      <a href="#d24" aria-label="Paris, 1 night. Go to 24 December">
+        <circle class="stop" cx="80" cy="165" r="13" stroke="#5F7186"/>
+        <text class="city" x="84" y="140">Paris</text>
+        <text class="nights" x="150" y="140">1 night</text>
+      </a>
+      <a href="#d25" aria-label="Budapest, 2 nights. Go to 25 December">
+        <circle class="stop" cx="290" cy="240" r="13" stroke="#0F7B5F"/>
+        <text class="city" x="313" y="241">Budapest</text>
+        <text class="nights" x="313" y="262">2 nights</text>
+      </a>
+      <a href="#d27" aria-label="Vienna, 2 nights. Go to 27 December">
+        <circle class="stop" cx="290" cy="147" r="13" stroke="#C8102E"/>
+        <text class="city" x="313" y="148">Vienna</text>
+        <text class="nights" x="313" y="169">2 nights</text>
+      </a>
+      <a href="#d29" aria-label="Prague, 3 nights. Go to 29 December">
+        <circle class="stop" cx="205" cy="62" r="13" stroke="#2459A9"/>
+        <text class="city" x="190" y="34">Prague</text>
+        <text class="nights" x="274" y="34">3 nights</text>
+      </a>
+    </svg>
+  </div>
+</header>
+
+<nav aria-label="Sections">
+  <div class="wrap">
+    <ul>
+      <li><a href="#days">Days</a></li>
+      <li><a href="#bookings">Bookings</a></li>
+      <li><a href="#budget">Budget</a></li>
+      <li><a href="#know">Good to know</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="stopfirst">
+  <div class="wrap">
+    <h2>Settle these before you pay</h2>
+    <div class="settle">
+      <p><strong>Your appointment.</strong> This plan lands in Paris at 09:10 on the 24th, which works from about noon. For a morning appointment, fly on the evening of the 23rd. That adds about €60, with the extra night.</p>
+      <p><strong>Your budget.</strong> Flights, trains and hotels alone cost about €2,550. Food, bags and local transport come on top.</p>
+      <p><strong>Your visas.</strong> All three need to cover 24 December to 1 January. Landing in Paris suits visas issued by France, but your longest stay is now Prague. Carry every booking, and ask the consulate if you are unsure.</p>
+    </div>
+  </div>
+</div>
+
+<main>
+<section id="days">
+  <div class="wrap">
+    <h2>Day by day</h2>
+    <p class="lede">Yellow strips are departures. Everything else can move around naps and weather.</p>
+
+    <div class="days">
+
+      <article class="day" id="d24" data-date="2026-12-24" data-in="home" data-to="paris">
+        <div class="date"><b>24</b><span>Thu</span></div><div class="line"></div>
+        <div class="body">
+          <h3>Paris, for your appointment</h3>
+          <div class="leg fly">
+            <div><b>05:00</b><span>Casablanca</span></div><div class="dur">3 h 10</div><div class="arr"><b>09:10</b><span>Paris CDG</span></div>
+            <p>Air France, nonstop. One ticket with your flight home, €991 for both.</p>
+          </div>
+          <ul>
+            <li>Air France also flies at 10:25, 15:35 and 18:05, from the same starting price. Pick the one that suits your appointment.</li>
+            <li>You land at Charles de Gaulle and sleep near Orly, on the other side of Paris. Allow about 2 hours to cross.</li>
+            <li>Buy dinner early, as many places close on Christmas Eve.</li>
+          </ul>
+          <p class="sleep">Sleep at <strong>EH OH Orly Rungis</strong>, 3.6 km from Orly airport.</p>
+        </div>
+      </article>
+
+      <article class="day" id="d25" data-date="2026-12-25" data-in="paris" data-to="budapest">
+        <div class="date"><b>25</b><span>Fri</span></div><div class="line"></div>
+        <div class="body">
+          <h3>Christmas Day in Budapest</h3>
+          <ul>
+            <li>Book a taxi the evening before, and be at Orly by 07:15.</li>
+          </ul>
+          <div class="leg fly">
+            <div><b>09:15</b><span>Paris Orly</span></div><div class="dur">2 h 10</div><div class="arr"><b>11:25</b><span>Budapest</span></div>
+            <p>Wizz Air, nonstop, €258.</p>
+          </div>
+          <ul>
+            <li>St Stephen's Basilica Christmas market, 11:00 to 20:00.</li>
+            <li>Vörösmarty Square market, 12:00 to 18:00.</li>
+            <li>Supermarkets are closed and only about a third of central restaurants open, so reserve a table.</li>
+          </ul>
+          <p class="sleep">Sleep at <strong>Mercure Castle Hill</strong>, Budapest. Reception is open 24 hours.</p>
+        </div>
+      </article>
+
+      <article class="day" id="d26" data-date="2026-12-26" data-in="budapest">
+        <div class="date"><b>26</b><span>Sat</span></div><div class="line"></div>
+        <div class="body">
+          <h3>Castle, ice rink or river</h3>
+          <ul>
+            <li>Buda Castle in the morning, for the views over the Danube.</li>
+            <li>City Park ice rink, 10:00 to 14:00 and 16:00 to 21:00.</li>
+            <li>Or a Danube cruise. Book ahead, as it is a public holiday.</li>
+          </ul>
+          <p class="sleep">Sleep at <strong>Mercure Castle Hill</strong>, Budapest.</p>
+        </div>
+      </article>
+
+      <article class="day" id="d27" data-date="2026-12-27" data-in="budapest" data-to="vienna">
+        <div class="date"><b>27</b><span>Sun</span></div><div class="line"></div>
+        <div class="body">
+          <h3>Short train to Vienna</h3>
+          <ul>
+            <li>Budapest shops reopen today. Buy snacks for tonight too, because Vienna's supermarkets close on Sundays.</li>
+          </ul>
+          <div class="leg">
+            <div><b>11:58</b><span>Budapest</span></div><div class="dur">2 h 34</div><div class="arr"><b>14:32</b><span>Vienna</span></div>
+            <p>RegioJet, direct, €59.80. If it is full, the 14:58 costs €67.80 and arrives at 17:32.</p>
+          </div>
+          <ul>
+            <li>Evening walk around St Stephen's Cathedral.</li>
+          </ul>
+          <p class="sleep">Sleep at <strong>Rioca Vienna Posto 2</strong>, which has an indoor play area.</p>
+        </div>
+      </article>
+
+      <article class="day" id="d28" data-date="2026-12-28" data-in="vienna">
+        <div class="date"><b>28</b><span>Mon</span></div><div class="line"></div>
+        <div class="body">
+          <h3>Schönbrunn</h3>
+          <ul>
+            <li>The palace, open 8:30 to 17:30 over the holidays.</li>
+            <li>The zoo in the palace grounds, a great stop for a 2-year-old.</li>
+            <li>The Christmas market in front of the palace, which runs until 6 January.</li>
+          </ul>
+          <p class="sleep">Sleep at <strong>Rioca Vienna Posto 2</strong>.</p>
+        </div>
+      </article>
+
+      <article class="day" id="d29" data-date="2026-12-29" data-in="vienna" data-to="prague">
+        <div class="date"><b>29</b><span>Tue</span></div><div class="line"></div>
+        <div class="body">
+          <h3>Vienna morning, Prague by dinner</h3>
+          <ul>
+            <li>Ride the Giant Ferris Wheel at the Prater, then an early lunch.</li>
+          </ul>
+          <div class="leg">
+            <div><b>14:39</b><span>Vienna</span></div><div class="dur">4 h 13</div><div class="arr"><b>18:52</b><span>Prague</span></div>
+            <p>RegioJet, direct, €65.80.</p>
+          </div>
+          <p class="sleep">Sleep at <strong>Hotel Avion</strong>, Prague. Breakfast is included.</p>
+        </div>
+      </article>
+
+      <article class="day" id="d30" data-date="2026-12-30" data-in="prague">
+        <div class="date"><b>30</b><span>Wed</span></div><div class="line"></div>
+        <div class="body">
+          <h3>A full day in Prague</h3>
+          <ul>
+            <li>Prague Castle first, then walk down to Charles Bridge.</li>
+            <li>Old Town Square market and its tree, 10:00 to 22:00.</li>
+          </ul>
+          <p class="sleep">Sleep at <strong>Hotel Avion</strong>, Prague.</p>
+        </div>
+      </article>
+
+      <article class="day" id="d31" data-date="2026-12-31" data-in="prague">
+        <div class="date"><b>31</b><span>Thu</span></div><div class="line"></div>
+        <div class="body">
+          <h3>New Year's Eve in Prague</h3>
+          <ul>
+            <li>Prague Zoo, with animal feedings from 10:30 to 15:45.</li>
+            <li>Nap and pack, as you fly tomorrow morning.</li>
+            <li>Old Town Square: a free family show at 17:00, then live music from 19:00 to midnight.</li>
+            <li>Go back before the late crowds. The centre is packed and loud at midnight, and the city puts on no fireworks.</li>
+          </ul>
+          <p class="sleep">Sleep at <strong>Hotel Avion</strong>, Prague.</p>
+        </div>
+      </article>
+
+      <article class="day" id="d01" data-date="2027-01-01" data-in="prague" data-to="home">
+        <div class="date"><b>1</b><span>Fri</span><span>Jan</span></div><div class="line"></div>
+        <div class="body">
+          <h3>Home to Casablanca</h3>
+          <ul>
+            <li>Book a taxi the evening before, and be at the airport by 07:50.</li>
+          </ul>
+          <div class="leg fly">
+            <div><b>09:50</b><span>Prague</span></div><div class="dur">6 h 10</div><div class="arr"><b>15:00</b><span>Casablanca</span></div>
+            <p>Air France, with a change of about an hour in Paris. To sleep later, the 12:10 costs about €65 more and lands at 18:55.</p>
+          </div>
+          <ul>
+            <li>You have the weekend to rest before work on Monday 4 January.</li>
+          </ul>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="bookings">
+  <div class="wrap">
+    <h2>What to book, in this order</h2>
+    <p class="lede">Tick each one as you go. Your ticks are saved in this browser, on this device.</p>
+
+    <div class="tally">
+      <p aria-live="polite"><span id="paid">€0</span> of <span id="total">€2,551</span> booked</p>
+      <div class="track"><i id="fill"></i></div>
+    </div>
+
+    <ol class="books" id="books">
+      <li data-price="0">
+        <input type="checkbox" id="b1">
+        <div><label for="b1">Confirm the appointment time and the visas</label><p>The time decides which flight you take to Paris.</p></div>
+        <div class="price"></div>
+      </li>
+      <li data-price="991">
+        <input type="checkbox" id="b2">
+        <div><label for="b2">Flights, Casablanca to Paris and Prague to Casablanca</label><p>24 December at 05:00 and 1 January at 09:50, Air France. Book both as one multi-city ticket. Do not pick the cheaper flight home at 17:55, because it spends the night in Paris.</p>
+        <a class="go" target="_blank" rel="noopener noreferrer" href="https://www.google.com/travel/flights/search?tfs=GiESCjIwMjYtMTItMjRqBRIDQ01OcgUSA0NER3IFEgNPUlkaGhIKMjAyNy0wMS0wMWoFEgNQUkdyBRIDQ01OQAFAAUACSAGYAQM&amp;curr=EUR&amp;hl=en">See these flights</a></div>
+        <div class="price">€991</div>
+      </li>
+      <li data-price="258">
+        <input type="checkbox" id="b3">
+        <div><label for="b3">Flight, Paris Orly to Budapest</label><p>Friday 25 December, 09:15, Wizz Air. Book it the same day as the Air France ticket.</p>
+        <a class="go" target="_blank" rel="noopener noreferrer" href="https://www.google.com/travel/flights?q=one%20way%20flights%20from%20ORY%20to%20BUD%20on%202026-12-25%20for%202%20adults%201%20child&amp;curr=EUR&amp;hl=en">See this flight</a></div>
+        <div class="price">€258</div>
+      </li>
+      <li data-price="614">
+        <input type="checkbox" id="b4">
+        <div><label for="b4">Prague hotel, Hotel Avion</label><p>29 December to 1 January, 3 nights with breakfast, rated 8.5, 4 rooms left. Non-refundable. This price needs a free Booking.com account.</p>
+        <a class="go" target="_blank" rel="noopener noreferrer" href="https://www.booking.com/hotel/cz/avion-prague-6.html?checkin=2026-12-29&amp;checkout=2027-01-01&amp;group_adults=2&amp;group_children=1&amp;age=2&amp;no_rooms=1&amp;selected_currency=EUR">See this hotel</a></div>
+        <div class="price">€614</div>
+      </li>
+      <li data-price="59.8">
+        <input type="checkbox" id="b5">
+        <div><label for="b5">Train, Budapest to Vienna</label><p>Sunday 27 December, 11:58. Only 11 seats were left when I checked.</p>
+        <a class="go" target="_blank" rel="noopener noreferrer" href="https://regiojet.com/?departureDate=2026-12-27&amp;tariffs=REGULAR&amp;tariffs=REGULAR&amp;fromLocationId=10202091&amp;fromLocationType=CITY&amp;toLocationId=10202052&amp;toLocationType=CITY">See this train</a></div>
+        <div class="price">€59.80</div>
+      </li>
+      <li data-price="65.8">
+        <input type="checkbox" id="b6">
+        <div><label for="b6">Train, Vienna to Prague</label><p>Tuesday 29 December, 14:39.</p>
+        <a class="go" target="_blank" rel="noopener noreferrer" href="https://regiojet.com/?departureDate=2026-12-29&amp;tariffs=REGULAR&amp;tariffs=REGULAR&amp;fromLocationId=10202052&amp;fromLocationType=CITY&amp;toLocationId=10202003&amp;toLocationType=CITY">See this train</a></div>
+        <div class="price">€65.80</div>
+      </li>
+      <li data-price="234">
+        <input type="checkbox" id="b7">
+        <div><label for="b7">Budapest hotel, Mercure Castle Hill</label><p>25 to 27 December, 2 nights, rated 8.3. Non-refundable, or €260 with free cancellation.</p>
+        <a class="go" target="_blank" rel="noopener noreferrer" href="https://www.booking.com/hotel/hu/mercure-budapest-buda.html?checkin=2026-12-25&amp;checkout=2026-12-27&amp;group_adults=2&amp;group_children=1&amp;age=2&amp;no_rooms=1&amp;selected_currency=EUR">See this hotel</a></div>
+        <div class="price">€234</div>
+      </li>
+      <li data-price="246">
+        <input type="checkbox" id="b8">
+        <div><label for="b8">Vienna hotel, Rioca Vienna Posto 2</label><p>27 to 29 December, 2 nights, rated 8.9. Non-refundable, or €257 with free cancellation. These prices need a free Booking.com account.</p>
+        <a class="go" target="_blank" rel="noopener noreferrer" href="https://www.booking.com/hotel/at/rioca-vienna-posto-2.html?checkin=2026-12-27&amp;checkout=2026-12-29&amp;group_adults=2&amp;group_children=1&amp;age=2&amp;no_rooms=1&amp;selected_currency=EUR">See this hotel</a></div>
+        <div class="price">€246</div>
+      </li>
+      <li data-price="82">
+        <input type="checkbox" id="b9">
+        <div><label for="b9">Paris hotel, EH OH Orly Rungis</label><p>24 to 25 December, 1 night, rated 8.6. Non-refundable, or €94 with free cancellation.</p>
+        <a class="go" target="_blank" rel="noopener noreferrer" href="https://www.booking.com/hotel/fr/campanile-rungis-orly.html?checkin=2026-12-24&amp;checkout=2026-12-25&amp;group_adults=2&amp;group_children=1&amp;age=2&amp;no_rooms=1&amp;selected_currency=EUR">See this hotel</a></div>
+        <div class="price">€82</div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="budget">
+  <div class="wrap">
+    <h2>About €760 over your €2,500</h2>
+    <p class="lede">Paris and New Year's Eve in Prague add about €1,000 to the previous plan, mostly for flights. Prices are for all three of you, as seen online on 17 December, and can change until you book.</p>
+
+    <div class="limit">
+      <div class="bar" role="img" aria-label="Total 3,261 euros: 2,551 checked online and 710 estimated. Your budget of 2,500 euros ends before the end of the bar.">
+        <i class="k-real" style="flex:2551" title="Checked online: €2,551"></i>
+        <i class="k-est" style="flex:710" title="My estimates: €710"></i>
+      </div>
+      <div class="mark"><span>Your €2,500</span></div>
+    </div>
+    <ul class="key">
+      <li><i class="k-real"></i><span><b>€2,551</b> checked online</span></li>
+      <li><i class="k-est"></i><span><b>€710</b> my estimates</span></li>
+    </ul>
+
+    <table class="money">
+      <caption>Budget by item</caption>
+      <tbody>
+        <tr class="group"><th scope="rowgroup">Checked online</th><td>€2,551</td></tr>
+        <tr><th scope="row">Air France, to Paris and home from Prague</th><td>€991</td></tr>
+        <tr><th scope="row">Wizz Air, Paris to Budapest</th><td>€258</td></tr>
+        <tr><th scope="row">Two RegioJet trains, child on your lap</th><td>€126</td></tr>
+        <tr><th scope="row">Paris, 1 night</th><td>€82</td></tr>
+        <tr><th scope="row">Budapest, 2 nights</th><td>€234</td></tr>
+        <tr><th scope="row">Vienna, 2 nights</th><td>€246</td></tr>
+        <tr><th scope="row">Prague, 3 nights with New Year's Eve</th><td>€614</td></tr>
+        <tr class="group"><th scope="rowgroup">My estimates</th><td>€710</td></tr>
+        <tr><th scope="row">Food, about €50 a day</th><td>€400</td></tr>
+        <tr><th scope="row">Airport transfers and crossing Paris</th><td>€140</td></tr>
+        <tr><th scope="row">City transport and visits</th><td>€110</td></tr>
+        <tr><th scope="row">Cabin suitcases on Wizz Air</th><td>€60</td></tr>
+        <tr class="sum"><th scope="row">Total</th><td>about €3,260</td></tr>
+      </tbody>
+    </table>
+
+    <div id="cut">
+      <h3 class="sub">How to cut it</h3>
+      <p class="lede">Take the ones you can live with. All six together bring the trip to about €2,850.</p>
+      <table class="money">
+        <caption>Ways to save</caption>
+        <tbody>
+          <tr><th scope="row">Stay at Rezidence Emmy in Prague. It is rated 8.0 with breakfast, but 7.9 km from the centre.</th><td>save €143</td></tr>
+          <tr><th scope="row">Eat mostly from supermarkets, about €35 a day.</th><td>save €120</td></tr>
+          <tr><th scope="row">Take only small bags on every flight.</th><td>save €60</td></tr>
+          <tr><th scope="row">Fly to Paris with Transavia at 05:50, landing at Orly at 10:00, and book the flight home separately. Works best with small bags.</th><td>save €41</td></tr>
+          <tr><th scope="row">Go from Vienna to Prague by bus, 11:45 to 16:30.</th><td>save €26</td></tr>
+          <tr><th scope="row">Stay at Little Americas New York Central in Budapest, an apartment rated 8.1.</th><td>save €25</td></tr>
+          <tr class="sum"><th scope="row">All six</th><td>save €415</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="know">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <div class="notes">
+      <div><h3>If your appointment is in the morning</h3><p>Transavia flies from Casablanca on 23 December at 18:15 and lands at Orly at 22:25. You then book the flight home separately and add one night at the Paris hotel.</p></div>
+      <div><h3>Pack food for 25 and 26 December</h3><p>Budapest supermarkets close on both days. Bring your daughter's meals and snacks from Paris. A few small shops, such as Manna ABC and Roni ABC, stay open day and night.</p></div>
+      <div><h3>Wizz Air is strict on bags</h3><p>Its fare includes one small bag each, 40 × 30 × 20 cm. Air France usually includes a cabin suitcase, so check what your ticket says before you pack.</p></div>
+      <div><h3>No fireworks in central Prague</h3><p>The city stopped its display, and private fireworks are banned in 35 districts, including the centre. Fines go up to 100,000 CZK.</p></div>
+      <div><h3>Prague on 1 January</h3><p>Large shops are closed. Buy food for the flight on the 31st, and ask the hotel for an early breakfast.</p></div>
+      <div><h3>Thermal baths are for grown-ups</h3><p>Under-14s are reportedly not allowed in Budapest's thermal baths, including Széchenyi. Take turns, or skip them.</p></div>
+      <div><h3>Getting in from Budapest airport</h3><p>The 100E bus goes to the centre and runs day and night, for 2,500 HUF each.</p></div>
+      <div><h3>Check the station on every ticket</h3><p>Budapest, Vienna and Prague each have several stations. Your train ticket says which one to use.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Opening times come from travel guides and can change, so check them before you go.</p>
+    <p>Sources: <a href="https://loudavymkrokem.cz/en/new-years-eve-prague-2026/">New Year's Eve in Prague</a>, <a href="https://loudavymkrokem.cz/en/christmas-markets-prague/">Prague markets</a>, <a href="https://justbudapest.com/christmas-in-budapest-whats-open-guide/">Budapest at Christmas</a>, <a href="https://www.schoenbrunn.at/en/">Schönbrunn</a>, <a href="https://regiojet.com/">RegioJet</a>, <a href="https://www.booking.com/">Booking.com</a>, <a href="https://airadvisor.com/en-us/baggage-allowance/wizz-air">Wizz Air bags</a>, <a href="https://www.axa-schengen.com/en/visa/requirements/first-port-of-entry">visa entry rule</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var KEY='trip-2026-12-paris-prague', TOTAL=0, saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  var items=[].slice.call(document.querySelectorAll('#books li'));
+  items.forEach(function(li){TOTAL+=parseFloat(li.dataset.price)});
+  document.getElementById('total').textContent='€'+Math.round(TOTAL).toLocaleString('en-GB');
+  function refresh(){
+    var sum=0;
+    items.forEach(function(li){
+      var on=li.querySelector('input').checked;
+      li.classList.toggle('done',on);
+      if(on) sum+=parseFloat(li.dataset.price);
+    });
+    document.getElementById('paid').textContent='€'+Math.round(sum).toLocaleString('en-GB');
+    document.getElementById('fill').style.width=(sum/TOTAL*100)+'%';
+  }
+  items.forEach(function(li){
+    var box=li.querySelector('input');
+    box.checked=!!saved[box.id];
+    box.addEventListener('change',function(){
+      saved[box.id]=box.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+      refresh();
+    });
+  });
+  refresh();
+
+  // During the trip, mark the current day.
+  var d=new Date(), iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  var day=document.querySelector('.day[data-date="'+iso+'"]');
+  if(day){
+    var tag=document.createElement('span');
+    tag.className='now'; tag.textContent='Today';
+    day.querySelector('h3').appendChild(tag);
+  }
+})();
+</script>
+</body>
+</html>
